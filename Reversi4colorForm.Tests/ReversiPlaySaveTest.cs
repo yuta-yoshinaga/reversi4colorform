@@ -218,6 +218,127 @@ namespace Reversi4colorForm.Tests
 			play.mReversi.AnalysisReversi(0, 0, 0, 0);
 		}
 
+		[Theory]
+		[InlineData(1)] // the human ends the game
+		[InlineData(2)] // a CPU ends it
+		[InlineData(3)]
+		public void TheResultIsReportedBeforeTheLastMoveIsDrawn(int player)
+		{
+			var play = Game(AgainstCpu, player);
+			LastMoveOfBlack(play);
+			var results = new List<(int, int, int)>();
+			var early = 0;
+			play.gameResult = (winner, human, level) => { results.Add((winner, human, level)); Assert.Null(play.getSave()); };
+			play.drawSingle = (y, x, sts, bk, text) => { if (results.Count == 0) early++; };
+
+			if (player == 1) play.reversiPlay(0, 2);
+			else play.reversiPlaySub(1, 1);
+
+			Assert.Equal((1, player, 0), Assert.Single(results));
+			Assert.Equal(0, early);
+		}
+
+		[Fact]
+		public void EveryGameReportsItsOwnResult()
+		{
+			var play = Game(AgainstCpu);
+			var save = Game(AgainstCpu, moves: 1).getSave();
+			var results = 0;
+			play.gameResult = (winner, human, level) => results++;
+			LastMoveOfBlack(play);
+			play.reversiPlay(0, 2);
+			play.reset();
+			LastMoveOfBlack(play);
+			play.reversiPlay(0, 2);
+			Assert.Equal(2, results);
+
+			Assert.True(play.restore(save));
+			play.reversiPlayEnd();
+			Assert.Equal(3, results);
+		}
+
+		[Fact]
+		public void NewRulesDuringTheLastMoveDoNotChangeItsResult()
+		{
+			var play = Game(AgainstCpu);
+			LastMoveOfBlack(play);
+			var next = New(AgainstCpu, 2, 10).mSetting;
+			next.mType = ReversiConst.DEF_TYPE_NOR;
+			var results = new List<(int, int, int)>();
+			System.Threading.Thread reset = null;
+			play.gameResult = (winner, human, level) => results.Add((winner, human, level));
+			play.drawSingle = (y, x, sts, bk, text) =>
+			{
+				if (reset != null) return;
+				reset = new System.Threading.Thread(() => { play.mNextSetting = next; play.applyNextSetting(); });
+				reset.Start();
+				Assert.True(System.Threading.SpinWait.SpinUntil(() => play.mResetPending != 0, 5000));
+				Assert.NotSame(next, play.mSetting);
+			};
+
+			play.reversiPlay(0, 2);
+
+			Assert.True(reset.Join(20000));
+			Assert.Equal((1, 1, 0), Assert.Single(results));
+			Assert.Same(next, play.mSetting);
+			Assert.Equal(1, play.mReversi.getHistoryCnt()); // the opening of the CPU on the new board
+		}
+
+		[Fact]
+		public void ANewColorKeepsTheGameAndNewRulesStartAnother()
+		{
+			var play = Game(FourPlayers, moves: 2);
+			play.mNextSetting = New(FourPlayers).mSetting;
+			play.applyNextSetting();
+			Assert.Same(play.mNextSetting, play.mSetting);
+			Assert.Equal(2, play.mReversi.getHistoryCnt());
+
+			play.mNextSetting = New(FourPlayers, size: 10).mSetting;
+			play.applyNextSetting();
+			Assert.Same(play.mNextSetting, play.mSetting);
+			Assert.Equal(0, play.mReversi.getHistoryCnt());
+			Assert.Equal(0, play.mPlayLock);
+		}
+
+		/// <summary>The settings change twice while a move is drawn. Only the last ones count.</summary>
+		[Theory]
+		[InlineData(10, 8)] // new rules, and back again
+		[InlineData(8, 10)] // a color, then new rules
+		[InlineData(10, 12)]
+		public void TheLastSettingsWin(int first, int second)
+		{
+			var fresh = New(FourPlayers, size: second);
+			fresh.reset();
+			var stones = Board(fresh).Count(c => c != '0');
+			var play = Game(FourPlayers, moves: 1);
+			var last = New(FourPlayers, size: second).mSetting;
+			var waiting = new List<System.Threading.Thread>();
+			play.drawSingle = (y, x, sts, bk, text) =>
+			{
+				if (waiting.Count != 0) return;
+				foreach (var setting in new[] { New(FourPlayers, size: first).mSetting, last })
+				{
+					play.mNextSetting = setting;
+					var thread = new System.Threading.Thread(play.applyNextSetting);
+					waiting.Add(thread);
+					thread.Start();
+					Assert.True(System.Threading.SpinWait.SpinUntil(() => thread.ThreadState == System.Threading.ThreadState.WaitSleepJoin, 5000));
+				}
+			};
+
+			PlayFirstLegal(play);
+
+			Assert.Equal(2, waiting.Count);
+			Assert.All(waiting, thread => Assert.True(thread.Join(20000)));
+			Assert.Same(last, play.mSetting);
+			Assert.Equal(second * second, Board(play).Length);
+			Assert.Equal(stones + play.mReversi.getHistoryCnt(), Board(play).Count(c => c != '0'));
+			Assert.Equal(0, play.mResetPending);
+			Assert.Equal(0, play.mPlayLock);
+			PlayFirstLegal(play);
+			Assert.True(play.mReversi.getHistoryCnt() > 0);
+		}
+
 		[Fact]
 		public void OnlyAChangeOfTheRulesStartsANewGame()
 		{
