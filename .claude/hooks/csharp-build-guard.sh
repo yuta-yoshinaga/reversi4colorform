@@ -89,7 +89,7 @@ for target in commit_targets:
         paths.append(record[3:])
         if record[:2] in {b"R ", b" R", b"C ", b" C", b"RC", b"CR"}:
             index += 1
-    if not any(path.endswith((b".cs", b".csproj", b".sln", b".props", b".targets")) for path in paths):
+    if not any(path.endswith((b".cs", b".csproj", b".sln", b".props", b".targets", b".resx")) for path in paths):
         continue
 
     lint = subprocess.run(
