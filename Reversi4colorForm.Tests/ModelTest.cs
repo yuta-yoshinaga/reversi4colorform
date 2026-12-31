@@ -78,7 +78,35 @@ namespace Reversi4colorForm.Tests
             Assert.Equal(Black26, Dump(board, 8));
             Assert.Equal(10, board.getBetCnt(1));
             Assert.Equal(2, board.getBetCnt(2));
-            // Blue (3) and red (2) are not checked: makeMasuSts() adds the red stones to the blue count.
+            Assert.Equal(3, board.getBetCnt(3));
+            Assert.Equal(2, board.getBetCnt(4));
+        }
+
+        [Fact]
+        public void EveryColorStartsWithFourStones()
+        {
+            var board = Board8();
+            Assert.Equal(
+                (4, 4, 4, 4),
+                (board.getBetCnt(1), board.getBetCnt(2), board.getBetCnt(3), board.getBetCnt(4)));
+        }
+
+        [Fact]
+        public void RedWinsWithTheMostStones()
+        {
+            string message = null;
+            var play = new ReversiPlay
+            {
+                mSetting = new ReversiSetting { mMode = 1, mGameSpd = 0, mMasuCnt = 8, mEndAnim = 0 },
+                viewMsgDlg = (title, msg) => message = msg,
+            };
+            play.reset();
+            // Red encloses black and white to the right, and white and blue diagonally.
+            Assert.Equal(0, play.mReversi.setMasuSts(4, 2, 1));
+            play.reversiPlayEnd();
+            Assert.Equal(
+                "プレイヤー1 = 3 プレイヤー2 = 2 プレイヤー3 = 3 プレイヤー4 = 9プレイヤー4の勝ちです。",
+                message);
         }
 
         [Fact]

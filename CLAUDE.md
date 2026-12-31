@@ -36,8 +36,6 @@ Run `bash scripts/lint.sh` once after cloning. The first run downloads the NuGet
 
 Tests use xUnit and cover only `Model`. Avoid random CPU moves and assumptions about the opening move when the player is white. Arrange boards directly with helpers such as `setMasuStsForcibly`, or compare against values calculated by hand. When using `ReversiPlay`, set `mMode=1` (no CPU) and `mGameSpd=0` (no delay); after `reset()`, set `mPlayLock=0`. The coverage gate requires 80% of changed executable lines in changed `Model` files.
 
-Known issue: `MyReversi.makeMasuSts()` adds red stones to the blue count, so the red count is always zero. `ModelTest` therefore does not check blue or red counts. Add those checks when fixing the bug.
-
 ## Self-review checklist
 
 1. Run `bash scripts/lint.sh` and `bash scripts/test.sh` for C# changes.
