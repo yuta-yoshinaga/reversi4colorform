@@ -235,6 +235,8 @@ namespace Reversi4colorForm
 					}
 					this.sendDrawMsg(y, x);												// 描画
 					this.sendLastMove();
+					// *** CPUの手番中に閉じても、この手が残るように知らせる *** //
+					if (this.mSetting.mMode == ReversiConst.DEF_MODE_ONE) this.sendMoves();
 					this.drawUpdate(ReversiConst.DEF_ASSIST_OFF);						// その他コマ描画
 					if (this.mReversi.getGameEndSts() == 0) {
 						for(;;){
@@ -254,7 +256,7 @@ namespace Reversi4colorForm
 								pass = 1;
 							}
 						}
-					} else if (this.mResetPending == 0) {
+					} else {
 						// *** ゲーム終了メッセージ *** //
 						this.reversiPlayEnd();
 					}
@@ -282,7 +284,7 @@ namespace Reversi4colorForm
 							pass = 1;
 						}
 					}
-				} else if (this.mResetPending == 0) {
+				} else {
 					// *** ゲーム終了メッセージ *** //
 					this.reversiPlayEnd();
 				}
@@ -341,7 +343,7 @@ namespace Reversi4colorForm
 								break;
 							}
 						}
-					} else if (this.mResetPending == 0) {
+					} else {
 						// *** ゲーム終了メッセージ *** //
 						this.reversiPlayEnd();
 					}
@@ -362,10 +364,6 @@ namespace Reversi4colorForm
 		{
 			if (this.mGameEndSts == 0) {
 				this.mGameEndSts = 1;
-				var waitTime = this.gameEndAnimExec();					// 終了アニメ実行
-				if (this.mResetPending != 0) return;
-				this.mPlayLock = 1;		
-				System.Threading.Thread.Sleep(waitTime);
 				// *** ゲーム終了メッセージ *** //
 				string tmpMsg1, tmpMsg2, msgStr;
 				int blk, whi, blu, red, maxCol, playCol;
@@ -419,7 +417,13 @@ namespace Reversi4colorForm
 					else winner = ReversiConst.REVERSI_STS_RED;
 				}
 				int player = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && this.mUndone == 0 ? this.mSetting.mPlayer : 0;
+				// *** 終了アニメの途中でやめても戦績に残るように、先に知らせる *** //
 				if (this._gameResult != null) this._gameResult(winner, player, this.mSetting.mType);
+				if (this.mResetPending != 0) return;
+				var waitTime = this.gameEndAnimExec();					// 終了アニメ実行
+				if (this.mResetPending != 0) return;
+				this.mPlayLock = 1;		
+				System.Threading.Thread.Sleep(waitTime);
 				this.sendLastMove();
 				this.ViewMsgDlgLocal("ゲーム終了", msgStr);
 
@@ -869,19 +873,25 @@ namespace Reversi4colorForm
 			}
 			if (check.getGameEndSts() != 0) return false;
 			while (check.getColorEna(color) != 0) color = this.getNextCol(color);
-			if (this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && color != this.mSetting.mPlayer) return false;
+			// *** CPUの手番で閉じた対局は、CPUが打つところから続ける *** //
+			bool cpuTurn = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && color != this.mSetting.mPlayer;
 			Interlocked.Increment(ref this._mResetPending);
 			lock (this._playLock) {
 				Interlocked.Decrement(ref this._mResetPending);
 				this.setIntervals();
 				this.mReversi = check;
-				this.mCurColor = color;
+				this.mCurColor = cpuTurn ? this.mSetting.mPlayer : color;
 				this.mUndone = save.mUndone;
 				this.mPassEnaB = this.mPassEnaW = this.mPassEnaL = this.mPassEnaR = 0;
 				this.mGameEndSts = 0;
-				this.mPlayLock = 0;
-				this.drawUpdateForcibly(this.mSetting.mAssist);
-				this.sendMoves();
+				this.mPlayLock = 1;
+				try {
+					this.drawUpdateForcibly(cpuTurn ? ReversiConst.DEF_ASSIST_OFF : this.mSetting.mAssist);
+					if (cpuTurn) this.reversiPlaySub(1, color);
+					if (this.mResetPending == 0) this.sendMoves();
+				} finally {
+					this.mPlayLock = 0;
+				}
 			}
 			return true;
 		}

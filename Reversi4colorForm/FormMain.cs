@@ -770,6 +770,7 @@ namespace Reversi4colorForm
 		////////////////////////////////////////////////////////////////////////////////
 		private void button2_Click(object sender, EventArgs e)
 		{
+			this.HideKeyboardCursor();
 			System.IO.Directory.CreateDirectory(System.Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + "\\Y.Y Magic\\Reversi4ColorForm");
 			string setPath = System.Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + "\\Y.Y Magic\\Reversi4ColorForm\\" + "AppSetting.xml";
 
