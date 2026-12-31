@@ -42,7 +42,7 @@ Known issue: `MyReversi.makeMasuSts()` adds red stones to the blue count, so the
 
 - `develop` is the default branch and the target for pull requests.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
-- `.github/workflows/deploy.yml` checks `github.ref == 'master'`; that condition is false on pull requests, whose ref is `refs/pull/...`, so its job never runs and no tag or release is created.
+- `.github/workflows/deploy.yml` is meant to create a tag and a release when a pull request is merged into `master`, but the merge on 2025-08-10 created none; the last release is 1.0.3 (2021). It compares `github.ref` with the bare name `master`. Do not rely on it for a release.
 
 ## Commit message format
 
