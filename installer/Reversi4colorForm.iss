@@ -18,6 +18,8 @@ DefaultDirName={autopf}\Reversi4colorForm
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+MinVersion=10.0.14393
 SetupIconFile=..\Reversi4colorForm\favicon.ico
 UninstallDisplayIcon={app}\Reversi4colorForm.exe
 OutputDir=..\artifacts\installer
@@ -33,9 +35,13 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
 
+[InstallDelete]
+Type: files; Name: "{app}\Reversi4colorForm.exe.config"
+
 [Files]
 Source: "..\artifacts\app\Reversi4colorForm.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\artifacts\app\Reversi4colorForm.exe.config"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\artifacts\app\DOTNET-LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\artifacts\app\DOTNET-THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
@@ -46,14 +52,6 @@ Name: "{autodesktop}\Reversi4colorForm"; Filename: "{app}\Reversi4colorForm.exe"
 Filename: "{app}\Reversi4colorForm.exe"; Description: "{cm:LaunchProgram,Reversi4colorForm}"; Flags: nowait postinstall skipifsilent
 
 [Code]
-function InitializeSetup(): Boolean;
-begin
-  Result := IsDotNetInstalled(net461, 0);
-  if not Result then
-    // This standard message is already translated.
-    SuppressibleMsgBox(FmtMessage(SetupMessage(msgWinVersionTooLowError), ['.NET Framework', '4.6.1']), mbCriticalError, MB_OK, IDOK);
-end;
-
 // Windows may keep the exe locked for a moment after the app has ended, so try for 3 seconds.
 function IsAppLocked(AppPath: string): Boolean;
 var
