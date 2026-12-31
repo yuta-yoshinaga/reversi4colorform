@@ -80,6 +80,8 @@ Wait-Until { (Get-Field $form 'movesTextBox').Text.Split(' ').Count -ge 7 -and (
 $settings = [Activator]::CreateInstance($app.GetType('Reversi4colorForm.SettingForm', $true), @($setting.Clone()))
 $settings.Show()
 Save-Picture $settings 'setting'
+$strong = $settings.GetType().GetField('radioButtonType3', $private).GetValue($settings)
+Assert ($strong.Enabled -and $strong.Checked) 'the strong CPU can be chosen'
 $settings.Close()
 $form.Close(); $form.Dispose()
 Get-ChildItem $data -Filter *.xml | Remove-Item

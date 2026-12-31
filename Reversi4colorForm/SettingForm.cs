@@ -101,6 +101,8 @@ namespace Reversi4colorForm
 			this._radioButtonTypeFair.Font = this.radioButtonType2.Font;
 			this._radioButtonTypeFair.Location = new Point(this.radioButtonType2.Right + 6, this.radioButtonType2.Top);
 			this.groupBoxType.Controls.Add(this._radioButtonTypeFair);
+			// *** デザイナーでは無効になっている *** //
+			this.radioButtonType3.Enabled = true;
 			this.radioButtonType3.Location = new Point(this._radioButtonTypeFair.Left + this._radioButtonTypeFair.PreferredSize.Width + 6, this.radioButtonType3.Top);
 			this.groupBoxType.Width = this.radioButtonType3.Right + 10;
 			this.groupBoxType.Location = new Point(this.groupBoxMode.Right + 10, this.groupBoxMode.Top);
