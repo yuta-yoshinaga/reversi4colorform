@@ -29,7 +29,8 @@ Run `bash scripts/lint.sh` once after cloning. The first run downloads the NuGet
 - `Reversi4colorForm/Model/` contains UI-independent game logic: `MyReversi` manages the board and rules, `ReversiPlay` manages turns and CPU play, and `ReversiSetting`, `ReversiConst`, `HslColor`, and related classes hold settings, constants, color and game data.
 - `FormMain` and `SettingForm` provide the UI. `ReversiPlay` calls the UI through the `viewMsgDlg`, `drawSingle`, `curColMsg`, and `curStsMsg` delegates.
 - `Directory.Build.targets` is only for SDK compile checks. Its outputs are not distributable, and the app has not been verified by launching it. Do not build `Reversi4colorForm.sln` with `dotnet`; it includes `Setup.vdproj`. The test project is intentionally outside the solution for compatibility with older Visual Studio versions.
-- `docs/` contains generated Doxygen output; do not edit it by hand. GitHub Pages publishes `/docs` from `master`.
+- `.github/workflows/api-docs.yml` generates the API documentation from the comments with `Doxygen/Doxyfile.doxy` and publishes it to https://yuta-yoshinaga.github.io/reversi4colorform/ on every push to `develop`. Pull requests only generate it. Warnings do not fail it, because many old comments are incomplete; describe new members anyway. Do not commit `Doxygen/html/`.
+- `docs/` holds the output of an old Doxygen run. It is no longer published; do not edit it.
 - Files listed in `.claude/hooks/shared-hooks.manifest` are shared copies from go_trumpcards at the revision in `scripts/shared-hooks.conf`. Update their source there first, then use `bash scripts/shared-hooks.sh sync <commit>` with a commit from its `develop`; CI checks for differences. `csharp-build-guard.sh` is specific to this repository.
 
 ## Testing
@@ -47,7 +48,7 @@ Tests use xUnit and cover only `Model`. Avoid random CPU moves and assumptions a
 ## Git workflow
 
 - `develop` is the default branch and the target for pull requests.
-- `develop` and `master` require the three jobs of `ci.yml` and the two CodeQL checks (`Analyze (csharp, none)` and `CodeQL`) to pass. When a job is renamed, change the required checks in the branch protection too. Administrators can bypass them; do not do that without an explicit instruction.
+- `develop` and `master` require the three jobs of `ci.yml` and the two CodeQL checks (`Analyze (csharp, none)` and `CodeQL`) to pass; `develop` also requires `Build API Docs`, which does not run for `master`. When a job is renamed, change the required checks in the branch protection too. Administrators can bypass them; do not do that without an explicit instruction.
 - The default `GITHUB_TOKEN` permission is read-only. A workflow that writes must declare its own `permissions`.
 - GitHub disables a workflow with a schedule after a long time without activity. When the CodeQL checks are missing on a pull request, run `gh workflow enable codeql-analysis.yml` and push again.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
