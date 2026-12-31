@@ -45,6 +45,30 @@ release = (root / '.github/workflows/release-tag.yml').read_text()
 installer_test = (root / 'scripts/test-installer.ps1').read_text()
 assert 'releases/download/1.2.0/Reversi4colorForm-Setup-1.2.0.exe' in installer_test
 assert 'b414b6df3ee888ef6a0f781f9e3cb8fd5462c61cae55a7c8f62b0000b3921928' in installer_test.lower(), 'the old installer must be checked before it runs'
+for line in installer_test.splitlines():
+    if re.search(r'\bInvoke-WebRequest\b', line):
+        assert re.search(r'-ConnectionTimeoutSeconds\s+\d+', line), f'missing connection timeout: {line.strip()}'
+        assert re.search(r'-OperationTimeoutSeconds\s+\d+', line), f'missing operation timeout: {line.strip()}'
+
+def check_installer_timeout(workflow, name):
+    lines = workflow.splitlines()
+    jobs = [i for i, line in enumerate(lines) if re.match(r'^  [\w-]+:$', line)]
+    for index, start in enumerate(jobs):
+        end = jobs[index + 1] if index + 1 < len(jobs) else len(lines)
+        job = '\n'.join(lines[start:end])
+        steps = re.split(r'^      - ', job, flags=re.M)
+        step = next((part for part in steps if part.startswith('name: Test the installer\n')), None)
+        if step is not None:
+            job_timeout = re.search(r'^    timeout-minutes: (\d+)$', job, re.M)
+            step_timeout = re.search(r'^        timeout-minutes: (\d+)$', step, re.M)
+            assert job_timeout, f'{name}: installer job has no timeout'
+            assert step_timeout, f'{name}: installer step has no timeout'
+            assert int(step_timeout.group(1)) < int(job_timeout.group(1)), f'{name}: installer step timeout must be lower than its job timeout'
+            return
+    raise AssertionError(f'{name}: missing Test the installer step')
+
+check_installer_timeout(ci, 'ci.yml')
+check_installer_timeout(release, 'release-tag.yml')
 assert not re.search(r'shell: powershell\s*$', ci, re.M), 'Windows PowerShell cannot load .NET 10'
 ordered(release, 'github-tag-action@', 'dry_run: true', 'build-app.ps1 -Version', 'smoke-app.ps1', 'build-installer.ps1 -Version', 'test-installer.ps1', 'upload-artifact@', 'download-artifact@', 'package-app.sh', 'release-action@')
 assert release.count('github-tag-action@') == 1, 'the version must be computed once'

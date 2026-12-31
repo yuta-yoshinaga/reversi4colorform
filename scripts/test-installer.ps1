@@ -61,7 +61,19 @@ Assert ($exeVersion -eq "$Version.0") "Reversi4colorForm.exe has version $Versio
 
 # Update a real 1.2.0 installation, including its settings, to the self-contained app.
 $legacyInstaller = Join-Path (Split-Path $LogDir -Parent) 'Reversi4colorForm-Setup-1.2.0.exe'
-Invoke-WebRequest 'https://github.com/yuta-yoshinaga/reversi4colorform/releases/download/1.2.0/Reversi4colorForm-Setup-1.2.0.exe' -OutFile $legacyInstaller
+$legacyUrl = 'https://github.com/yuta-yoshinaga/reversi4colorform/releases/download/1.2.0/Reversi4colorForm-Setup-1.2.0.exe'
+Write-Host 'test-installer: downloading 1.2.0'
+# The default has no time limit.
+for ($attempt = 1; $attempt -le 3; $attempt++) {
+  try {
+    Invoke-WebRequest $legacyUrl -OutFile $legacyInstaller -ConnectionTimeoutSeconds 30 -OperationTimeoutSeconds 60
+    break
+  } catch {
+    Write-Host "test-installer: download attempt $attempt failed: $($_.Exception.Message)"
+    if ($attempt -eq 3) { throw }
+    Start-Sleep -Seconds 5
+  }
+}
 Assert ((Get-FileHash $legacyInstaller -Algorithm SHA256).Hash.ToLowerInvariant() -eq 'b414b6df3ee888ef6a0f781f9e3cb8fd5462c61cae55a7c8f62b0000b3921928') 'the 1.2.0 installer matches its SHA-256'
 Run $legacyInstaller 'install-1.2.0.log'
 & "$PSScriptRoot/smoke-app.ps1" "$app\Reversi4colorForm.exe"
