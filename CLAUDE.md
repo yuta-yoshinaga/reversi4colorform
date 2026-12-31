@@ -28,7 +28,7 @@ Run `bash scripts/lint.sh` once after cloning. The first run downloads the NuGet
 
 - `Reversi4colorForm/Model/` contains UI-independent game logic: `MyReversi` manages the board and rules, `ReversiPlay` manages turns and CPU play, and `ReversiSetting`, `ReversiConst`, `HslColor`, and related classes hold settings, constants, color and game data.
 - `FormMain` and `SettingForm` provide the UI. `ReversiPlay` calls the UI through the `viewMsgDlg`, `drawSingle`, `curColMsg`, and `curStsMsg` delegates.
-- `Directory.Build.targets` is only for SDK compile checks. Its outputs are not distributable, and the app has not been verified by launching it. Do not build `Reversi4colorForm.sln` with `dotnet`; it includes `Setup.vdproj`. The test project is intentionally outside the solution for compatibility with older Visual Studio versions.
+- `Directory.Build.targets` is only for SDK compile checks. Its outputs are not distributable. `scripts/build-app.ps1` builds the app to ship with the MSBuild of Visual Studio, and `scripts/smoke-app.ps1` checks that its window opens; both run on Windows only, in the `Windows App` job. That job keeps the built app as the artifact `app` for 14 days. Do not build `Reversi4colorForm.sln` with `dotnet`; it includes `Setup.vdproj`. The test project is intentionally outside the solution for compatibility with older Visual Studio versions.
 - `.github/workflows/api-docs.yml` generates the API documentation from the comments with `Doxygen/Doxyfile.doxy` and publishes it to https://yuta-yoshinaga.github.io/reversi4colorform/ on every push to `develop`. Pull requests only generate it. Warnings do not fail it, because many old comments are incomplete; describe new members anyway. Do not commit `Doxygen/html/`.
 - Files listed in `.claude/hooks/shared-hooks.manifest` are shared copies from go_trumpcards at the revision in `scripts/shared-hooks.conf`. Update their source there first, then use `bash scripts/shared-hooks.sh sync <commit>` with a commit from its `develop`; CI checks for differences. `csharp-build-guard.sh` is specific to this repository.
 
@@ -42,16 +42,16 @@ Tests use xUnit and cover only `Model`. Avoid random CPU moves and assumptions a
 2. Run the coverage gate for `Model` changes and review its changed-line result.
 3. Run `bash scripts/hooks-test.sh` for hook, workflow, or repository instruction changes.
 4. Review the diff for unintended files and confirm documented paths and commands exist.
-5. Say so when a change to the forms was not tried on Windows.
+5. CI only checks that the window opens. Say so when a change to the forms was not tried by hand on Windows.
 
 ## Git workflow
 
 - `develop` is the default branch and the target for pull requests.
-- `develop` and `master` require the three jobs of `ci.yml` and the two CodeQL checks (`Analyze (csharp, none)` and `CodeQL`) to pass; `develop` also requires `Build API Docs`, which does not run for `master`. When a job is renamed, change the required checks in the branch protection too. Administrators can bypass them; do not do that without an explicit instruction.
+- `develop` and `master` require the four jobs of `ci.yml` and the two CodeQL checks (`Analyze (csharp, none)` and `CodeQL`) to pass; `develop` also requires `Build API Docs`, which does not run for `master`. When a job is renamed, change the required checks in the branch protection too. Administrators can bypass them; do not do that without an explicit instruction.
 - The default `GITHUB_TOKEN` permission is read-only. A workflow that writes must declare its own `permissions`.
 - GitHub disables a workflow with a schedule after a long time without activity. When the CodeQL checks are missing on a pull request, run `gh workflow enable codeql-analysis.yml` and push again.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
-- A push to `master` creates a version tag without a `v` prefix and a GitHub Release (`.github/workflows/release-tag.yml`). Confirm a merge into `master` separately with the user. No pull request check tries this workflow.
+- A push to `master` creates a version tag without a `v` prefix and a GitHub Release (`.github/workflows/release-tag.yml`). Confirm a merge into `master` separately with the user. No pull request check tries this workflow. The release carries the zip made by `scripts/package-app.sh`; if the upload fails after the release was created, attach the files by hand with `gh release upload`, because a rerun makes no release.
 
 ## Commit message format
 
