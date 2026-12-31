@@ -23,9 +23,9 @@ assert 'PublishTrimmed' not in values, 'Windows Forms does not support trimming'
 assert '2017 Yuta Yoshinaga' in values['Copyright']
 for name in ('Directory.Build.targets', 'Reversi4colorForm/App.config', 'Reversi4colorForm/Properties/AssemblyInfo.cs'):
     assert not (root / name).exists(), f'{name} belongs to .NET Framework'
-# The windows are drawn for this font. .NET has another default, which makes them wider.
+# Version 1 used the font of the system. .NET has another default, which makes the windows wider.
 program = (root / 'Reversi4colorForm/Program.cs').read_text(encoding='utf-8-sig')
-order = [program.index(x) for x in ('SetHighDpiMode(HighDpiMode.DpiUnaware)', 'EnableVisualStyles()', 'SetCompatibleTextRenderingDefault(false)', 'SetDefaultFont(new Font("MS UI Gothic", 9F))', 'Application.Run(new Reversi())')]
+order = [program.index(x) for x in ('SetHighDpiMode(HighDpiMode.DpiUnaware)', 'EnableVisualStyles()', 'SetCompatibleTextRenderingDefault(false)', 'SetDefaultFont(SystemFonts.DefaultFont)', 'Application.Run(new Reversi())')]
 assert order == sorted(order), order
 assert 'ApplicationConfiguration' not in program
 assert "GetMethod('ConfigureLook'" in (root / 'scripts/try-forms.ps1').read_text(), 'the pictures must show the look of the app'

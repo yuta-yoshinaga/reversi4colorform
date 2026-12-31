@@ -17,7 +17,7 @@ namespace Reversi4colorForm
             Application.SetHighDpiMode(HighDpiMode.DpiUnaware);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.SetDefaultFont(new Font("MS UI Gothic", 9F));
+            Application.SetDefaultFont(SystemFonts.DefaultFont);
         }
 
         /// <summary>
