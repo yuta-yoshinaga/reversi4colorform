@@ -613,7 +613,7 @@ namespace Reversi4colorForm
 					} else if (this.mMasuSts[i,j] == ReversiConst.REVERSI_STS_BLUE) {
 						this.mMasuBetCntL++;
 					} else if (this.mMasuSts[i,j] == ReversiConst.REVERSI_STS_RED) {
-						this.mMasuBetCntL++;
+						this.mMasuBetCntR++;
 					}
 				}
 			}
