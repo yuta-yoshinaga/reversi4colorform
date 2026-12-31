@@ -21,8 +21,8 @@
     {
       "customType": "regex",
       "description": "Track the .NET SDK version",
-      "managerFilePatterns": ["/^scripts\\/dotnet\\.sh$/", "/^Reversi4colorForm\\.Tests\\/Reversi4colorForm\\.Tests\\.csproj$/"],
-      "matchStrings": ["sdk_version=(?<currentValue>\\d+\\.\\d+)", "<TargetFramework>net(?<currentValue>\\d+\\.\\d+)</TargetFramework>"],
+      "managerFilePatterns": ["/^scripts\\/dotnet\\.sh$/", "/^Reversi4colorForm\\.Tests\\/Reversi4colorForm\\.Tests\\.csproj$/", "/^Reversi4colorForm\\/Reversi4colorForm\\.csproj$/", "/^global\\.json$/"],
+      "matchStrings": ["sdk_version=(?<currentValue>\\d+\\.\\d+)", "<TargetFramework>net(?<currentValue>\\d+\\.\\d+)</TargetFramework>", "<TargetFramework>net(?<currentValue>\\d+\\.\\d+)-windows</TargetFramework>", "\"version\": \"(?<currentValue>\\d+\\.\\d+)\\.100\""],
       "datasourceTemplate": "docker",
       "depNameTemplate": "mcr.microsoft.com/dotnet/sdk"
     }
@@ -43,6 +43,11 @@
       "minimumReleaseAge": null
     },
     {
+      "description": "The built-in manager must not update global.json independently",
+      "matchDepNames": ["dotnet-sdk"],
+      "enabled": false
+    },
+    {
       "description": "Update the Doxygen release",
       "matchDepNames": ["doxygen/doxygen"],
       "groupName": "Doxygen",
@@ -54,16 +59,6 @@
       "matchFileNames": [".github/workflows/release-tag.yml"],
       "groupName": "release actions",
       "groupSlug": "release-actions"
-    },
-    {
-      "description": "Keep this package on a .NET Framework 4.6.1 compatible version",
-      "matchPackageNames": ["Microsoft.NETFramework.ReferenceAssemblies"],
-      "enabled": false
-    },
-    {
-      "description": "Keep this package on a .NET Framework 4.6.1 compatible version",
-      "matchPackageNames": ["System.Resources.Extensions"],
-      "enabled": false
     }
   ]
 }

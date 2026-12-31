@@ -42,6 +42,7 @@ namespace Reversi4colorForm
 		#endregion
 
 		#region プロパティ
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public ReversiSetting mSetting
 		{
 			get { return _mSetting; }

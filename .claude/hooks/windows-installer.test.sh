@@ -17,9 +17,18 @@ for line in (
     'AppName=Reversi4colorForm',
     'DefaultDirName={autopf}\\Reversi4colorForm',
     'PrivilegesRequired=lowest',
+    'ArchitecturesAllowed=x64compatible',
+    'MinVersion=10.0.14393',
     'OutputBaseFilename=Reversi4colorForm-Setup-{#AppVersion}',
 ):
     assert line in iss, line
+
+text = '\n'.join(iss)
+assert 'ArchitecturesInstallIn64BitMode' not in text, 'the install mode of a published installer must not change'
+assert 'IsDotNetInstalled' not in text, 'the app brings its own .NET'
+# Version 1 left this file behind.
+assert re.search(r'^\[InstallDelete\]\nType: files; Name: "\{app\}\\Reversi4colorForm\.exe\.config"$', text, re.M), 'the old config must go'
+assert re.findall(r'^Source: "([^"]+)"', text, re.M) == ['..\\artifacts\\app\\Reversi4colorForm.exe', '..\\artifacts\\app\\DOTNET-LICENSE.txt', '..\\artifacts\\app\\DOTNET-THIRD-PARTY-NOTICES.txt', '..\\LICENSE'], 'the shipped files'
 
 def ordered(text, *parts):
     at = -1
@@ -32,6 +41,11 @@ app_job = ci[ci.index('  windows-app:'):]
 ordered(app_job, 'name: Windows App', 'build-app.ps1 -Version', 'smoke-app.ps1', '-Screenshot', 'try-forms.ps1', 'build-installer.ps1 -Version', 'test-installer.ps1', 'upload-artifact@')
 
 release = (root / '.github/workflows/release-tag.yml').read_text()
+# Users of 1.2.0 have .NET Framework files on the disk, so an update of the real installer is tried.
+installer_test = (root / 'scripts/test-installer.ps1').read_text()
+assert 'releases/download/1.2.0/Reversi4colorForm-Setup-1.2.0.exe' in installer_test
+assert 'b414b6df3ee888ef6a0f781f9e3cb8fd5462c61cae55a7c8f62b0000b3921928' in installer_test.lower(), 'the old installer must be checked before it runs'
+assert not re.search(r'shell: powershell\s*$', ci, re.M), 'Windows PowerShell cannot load .NET 10'
 ordered(release, 'github-tag-action@', 'dry_run: true', 'build-app.ps1 -Version', 'smoke-app.ps1', 'build-installer.ps1 -Version', 'test-installer.ps1', 'upload-artifact@', 'download-artifact@', 'package-app.sh', 'release-action@')
 assert release.count('github-tag-action@') == 1, 'the version must be computed once'
 for line in ("tag_prefix: ''", 'artifactErrorsFailBuild: true', 'immutableCreate: true', 'artifacts: artifacts/release/*'):

@@ -13,7 +13,8 @@ $settings = Join-Path $data 'AppSetting.xml'
 $shipped = [ordered]@{
   'LICENSE' = "$root\LICENSE"
   'Reversi4colorForm.exe' = "$root\artifacts\app\Reversi4colorForm.exe"
-  'Reversi4colorForm.exe.config' = "$root\artifacts\app\Reversi4colorForm.exe.config"
+  'DOTNET-LICENSE.txt' = "$root\artifacts\app\DOTNET-LICENSE.txt"
+  'DOTNET-THIRD-PARTY-NOTICES.txt' = "$root\artifacts\app\DOTNET-THIRD-PARTY-NOTICES.txt"
 }
 $shortcuts = @(
   (Join-Path ([Environment]::GetFolderPath('Programs')) 'Reversi4colorForm.lnk'),
@@ -58,11 +59,53 @@ Assert ($fileVersion -in $Version, "$Version.0") "the installer has version $Ver
 $exeVersion = (Get-Item $shipped['Reversi4colorForm.exe']).VersionInfo.FileVersion.Trim()
 Assert ($exeVersion -eq "$Version.0") "Reversi4colorForm.exe has version $Version ($exeVersion)"
 
+# Update a real 1.2.0 installation, including its settings, to the self-contained app.
+$legacyInstaller = Join-Path (Split-Path $LogDir -Parent) 'Reversi4colorForm-Setup-1.2.0.exe'
+Invoke-WebRequest 'https://github.com/yuta-yoshinaga/reversi4colorform/releases/download/1.2.0/Reversi4colorForm-Setup-1.2.0.exe' -OutFile $legacyInstaller
+Assert ((Get-FileHash $legacyInstaller -Algorithm SHA256).Hash.ToLowerInvariant() -eq 'b414b6df3ee888ef6a0f781f9e3cb8fd5462c61cae55a7c8f62b0000b3921928') 'the 1.2.0 installer matches its SHA-256'
+Run $legacyInstaller 'install-1.2.0.log'
+& "$PSScriptRoot/smoke-app.ps1" "$app\Reversi4colorForm.exe"
+Assert (Test-Path $settings) 'the old app wrote AppSetting.xml'
+$originalSettings = [IO.File]::ReadAllBytes($settings)
+try {
+  [xml]$settingsXml = [IO.File]::ReadAllText($settings)
+  $strength = $settingsXml.SelectSingleNode("//*[local-name()='mType']")
+  Assert ($null -ne $strength) 'AppSetting.xml has the strength element'
+  $strength.InnerText = '2'
+  [IO.File]::WriteAllText($settings, $settingsXml.OuterXml, [Text.UTF8Encoding]::new($false))
+  Run $Installer 'upgrade.log'
+  AssertInstalled
+  $game = Start-Process "$app\Reversi4colorForm.exe" -PassThru
+  try {
+    foreach ($i in 1..60) {
+      $game.Refresh()
+      if ($game.HasExited -or $game.MainWindowHandle -ne 0) { break }
+      Start-Sleep -Milliseconds 500
+    }
+    $strong = -join @([char]0x5F37, [char]0x3044)
+    $wins = [char]0x52DD
+    $draws = [char]0x5206
+    $losses = [char]0x6557
+    $title = "Reversi4Color - $strong 0$wins 0$draws 0$losses"
+    Assert (-not $game.HasExited -and $game.MainWindowHandle -ne 0) 'the upgraded app opens'
+    Assert ($game.MainWindowTitle -eq $title) "the old strength appears in the window title ($($game.MainWindowTitle))"
+    [void]$game.CloseMainWindow()
+    Assert ($game.WaitForExit(10000)) 'the upgraded app closes'
+  } finally {
+    if (-not $game.HasExited) { $game.Kill() }
+  }
+  [xml]$retainedSettings = [IO.File]::ReadAllText($settings)
+  Assert ($retainedSettings.SelectSingleNode("//*[local-name()='mType']").InnerText -eq '2') 'the strength stays in AppSetting.xml'
+} finally {
+  [IO.File]::WriteAllBytes($settings, $originalSettings)
+}
+
+# The plain install is now a repeated install after the real upgrade.
 Run $Installer 'install.log'
 AssertInstalled
 
-# An update must replace the files of the old version.
-Set-Content "$app\Reversi4colorForm.exe.config" 'old'
+# A repeated update must replace a changed shipped file.
+[IO.File]::WriteAllText("$app\DOTNET-LICENSE.txt", 'old')
 Run $Installer 'update.log'
 AssertInstalled
 & "$PSScriptRoot/smoke-app.ps1" "$app\Reversi4colorForm.exe"

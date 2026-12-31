@@ -56,8 +56,8 @@ jobs:
         shell: pwsh
         run: ./scripts/smoke-app.ps1 artifacts/app/Reversi4colorForm.exe -Screenshot artifacts/screen/main.png
       - name: Play in the windows
-        shell: powershell
-        run: ./scripts/try-forms.ps1 -Exe artifacts/app/Reversi4colorForm.exe -OutDir artifacts/screen
+        shell: pwsh
+        run: ./scripts/try-forms.ps1 -Dll Reversi4colorForm/bin/Release/net10.0-windows/win-x64/Reversi4colorForm.dll -OutDir artifacts/screen
       - name: Check that the start test can fail
         shell: pwsh
         run: |
