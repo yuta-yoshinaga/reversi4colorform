@@ -6,7 +6,7 @@
 
 ## Usage
 ### Download
-次のリリース以降、Releases ページ (https://github.com/yuta-yoshinaga/reversi4colorform/releases) に付く zip を展開して、`Reversi4colorForm.exe` を実行してください。Windows と .NET Framework 4.6.1 以降が必要です。署名がないため、Windows の警告が出たり、起動がブロックされたりすることがあります。
+[Releases](https://github.com/yuta-yoshinaga/reversi4colorform/releases) から zip をダウンロードし、それ を展開して、`Reversi4colorForm.exe` を実行してください。Windows と .NET Framework 4.6.1 以降が必要です。署名がないため、Windows の警告が出たり、起動がブロックされたりすることがあります。
 
 ### Install
 ```sh
