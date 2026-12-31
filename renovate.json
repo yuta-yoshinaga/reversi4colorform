@@ -20,16 +20,6 @@
       "matchFileNames": [".github/workflows/release-tag.yml"],
       "groupName": "release actions",
       "groupSlug": "release-actions"
-    },
-    {
-      "description": "Keep this package on a .NET Framework 4.6.1 compatible version",
-      "matchPackageNames": ["Microsoft.NETFramework.ReferenceAssemblies"],
-      "enabled": false
-    },
-    {
-      "description": "Keep this package on a .NET Framework 4.6.1 compatible version",
-      "matchPackageNames": ["System.Resources.Extensions"],
-      "enabled": false
     }
   ]
 }

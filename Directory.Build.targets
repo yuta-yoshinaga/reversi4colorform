@@ -6,12 +6,12 @@
     <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildRuntimeType)' == 'Core' and '$(TargetFrameworkIdentifier)' == '.NETFramework'">
-    <PackageReference Include="System.Resources.Extensions" Version="6.0.0" GeneratePathProperty="true" />
+    <PackageReference Include="System.Resources.Extensions" Version="11.0.1" GeneratePathProperty="true" />
     <Reference Include="System.Resources.Extensions">
-      <HintPath>$(PkgSystem_Resources_Extensions)/lib/net461/System.Resources.Extensions.dll</HintPath>
+      <HintPath>$(PkgSystem_Resources_Extensions)/lib/net462/System.Resources.Extensions.dll</HintPath>
     </Reference>
   </ItemGroup>
-  <!-- scripts/build-app.ps1 asks for this package, because the Windows runners have no 4.6.1 targeting pack. -->
+  <!-- scripts/build-app.ps1 asks for this package, so the build does not depend on the targeting packs of the Windows runner. -->
   <ItemGroup Condition="('$(MSBuildRuntimeType)' == 'Core' or '$(UseReferenceAssembliesPackage)' == 'true') and '$(TargetFrameworkIdentifier)' == '.NETFramework'">
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>

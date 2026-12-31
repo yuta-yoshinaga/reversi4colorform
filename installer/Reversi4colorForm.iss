@@ -48,10 +48,10 @@ Filename: "{app}\Reversi4colorForm.exe"; Description: "{cm:LaunchProgram,Reversi
 [Code]
 function InitializeSetup(): Boolean;
 begin
-  Result := IsDotNetInstalled(net461, 0);
+  Result := IsDotNetInstalled(net48, 0);
   if not Result then
     // This standard message is already translated.
-    SuppressibleMsgBox(FmtMessage(SetupMessage(msgWinVersionTooLowError), ['.NET Framework', '4.6.1']), mbCriticalError, MB_OK, IDOK);
+    SuppressibleMsgBox(FmtMessage(SetupMessage(msgWinVersionTooLowError), ['.NET Framework', '4.8']), mbCriticalError, MB_OK, IDOK);
 end;
 
 // Windows may keep the exe locked for a moment after the app has ended, so try for 3 seconds.

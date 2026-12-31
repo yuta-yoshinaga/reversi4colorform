@@ -2,7 +2,7 @@
 
 ## Overview
 
-Reversi4colorForm is a four-player (black, white, blue, and red) Reversi Windows Forms application targeting .NET Framework 4.6.1. The default board is 12x12. The UI runs on Windows only.
+Reversi4colorForm is a four-player (black, white, blue, and red) Reversi Windows Forms application targeting .NET Framework 4.8. The default board is 12x12. The UI runs on Windows only.
 
 ## Required tools
 
