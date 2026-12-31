@@ -144,13 +144,73 @@ namespace Reversi4colorForm.Tests
 			Assert.False(New(FourPlayers).restore(null));
 		}
 
-		[Fact]
-		public void ASaveThatEndsInTheTurnOfACpuIsRefused()
+		[Theory]
+		[InlineData(1)]
+		[InlineData(3)]
+		public void AMoveIsSavedBeforeTheCpusAnswerAndTheyAnswerAfterARestart(int player)
 		{
-			var save = Game(AgainstCpu, 3).getSave();
-			save.mMoves = save.mMoves.Split(' ')[0];
+			var play = Game(AgainstCpu, player);
+			var before = play.mReversi.getHistoryCnt();
+			var saves = new List<ReversiSave>();
+			play.moves = (record, canUndo) => saves.Add(play.getSave());
+			PlayFirstLegal(play);
+			var save = saves.First();
+			Assert.Equal(before + 1, save.mMoves.Split(' ').Length);
+			var restored = New(AgainstCpu, player);
 
-			Assert.False(New(AgainstCpu, 3).restore(save));
+			Assert.True(restored.restore(save));
+
+			Assert.StartsWith(save.mMoves + " ", restored.getSave().mMoves);
+			Assert.Equal(player, restored.mCurColor);
+			Assert.Equal(0, restored.mReversi.getColorEna(player));
+			Assert.Equal(0, restored.mPlayLock);
+		}
+
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public void TheResultIsReportedBeforeTheEndAnimation(bool newGameWaits)
+		{
+			var play = Game(AgainstCpu, 1, 1);
+			play.mSetting.mEndAnim = ReversiConst.DEF_END_ANIM_ON;
+			play.mSetting.mEndDrawInterVal = 0;
+			play.mSetting.mEndInterVal = 0;
+			var results = 0;
+			var tooEarly = false;
+			System.Threading.Thread reset = null;
+			play.gameResult = (winner, human, level) => results++;
+			play.drawSingle = (y, x, sts, bk, text) =>
+			{
+				if (results == 0) tooEarly = true;
+			};
+			play.viewMsgDlg = (title, msg) => { };
+			if (newGameWaits)
+			{
+				// A move holds the lock while it draws; a new game is asked for in that moment.
+				play.drawSingle = (y, x, sts, bk, text) =>
+				{
+					if (reset != null) return;
+					reset = new System.Threading.Thread(play.reset);
+					reset.Start();
+					System.Threading.SpinWait.SpinUntil(() => play.mResetPending != 0, 5000);
+				};
+				LastMoveOfBlack(play);
+				play.reversiPlay(0, 2);
+				Assert.True(reset.Join(20000));
+			}
+			else play.reversiPlayEnd();
+
+			Assert.Equal(1, results);
+			Assert.False(tooEarly);
+		}
+
+		/// <summary>Black ends the game with the square 0, 2.</summary>
+		private static void LastMoveOfBlack(ReversiPlay play)
+		{
+			for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) play.mReversi.setMasuStsForcibly(0, y, x);
+			play.mReversi.setMasuStsForcibly(1, 0, 0);
+			play.mReversi.setMasuStsForcibly(2, 0, 1);
+			play.mReversi.AnalysisReversi(0, 0, 0, 0);
 		}
 
 		[Fact]
