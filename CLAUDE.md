@@ -38,11 +38,19 @@ Tests use xUnit and cover only `Model`. Avoid random CPU moves and assumptions a
 
 Known issue: `MyReversi.makeMasuSts()` adds red stones to the blue count, so the red count is always zero. `ModelTest` therefore does not check blue or red counts. Add those checks when fixing the bug.
 
+## Self-review checklist
+
+1. Run `bash scripts/lint.sh` and `bash scripts/test.sh` for C# changes.
+2. Run the coverage gate for `Model` changes and review its changed-line result.
+3. Run `bash scripts/hooks-test.sh` for hook, workflow, or repository instruction changes.
+4. Review the diff for unintended files and confirm documented paths and commands exist.
+5. Say so when a change to the forms was not tried on Windows.
+
 ## Git workflow
 
 - `develop` is the default branch and the target for pull requests.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
-- `.github/workflows/deploy.yml` is meant to create a tag and a release when a pull request is merged into `master`, but the merge on 2025-08-10 created none; the last release is 1.0.3 (2021). It compares `github.ref` with the bare name `master`. Do not rely on it for a release.
+- A push to `master` creates a version tag without a `v` prefix and a GitHub Release (`.github/workflows/release-tag.yml`). Confirm a merge into `master` separately with the user. No pull request check tries this workflow.
 
 ## Commit message format
 
