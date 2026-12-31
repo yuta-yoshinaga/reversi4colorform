@@ -30,7 +30,6 @@ Run `bash scripts/lint.sh` once after cloning. The first run downloads the NuGet
 - `FormMain` and `SettingForm` provide the UI. `ReversiPlay` calls the UI through the `viewMsgDlg`, `drawSingle`, `curColMsg`, and `curStsMsg` delegates.
 - `Directory.Build.targets` is only for SDK compile checks. Its outputs are not distributable, and the app has not been verified by launching it. Do not build `Reversi4colorForm.sln` with `dotnet`; it includes `Setup.vdproj`. The test project is intentionally outside the solution for compatibility with older Visual Studio versions.
 - `.github/workflows/api-docs.yml` generates the API documentation from the comments with `Doxygen/Doxyfile.doxy` and publishes it to https://yuta-yoshinaga.github.io/reversi4colorform/ on every push to `develop`. Pull requests only generate it. Warnings do not fail it, because many old comments are incomplete; describe new members anyway. Do not commit `Doxygen/html/`.
-- `docs/` holds the output of an old Doxygen run. It is no longer published; do not edit it.
 - Files listed in `.claude/hooks/shared-hooks.manifest` are shared copies from go_trumpcards at the revision in `scripts/shared-hooks.conf`. Update their source there first, then use `bash scripts/shared-hooks.sh sync <commit>` with a commit from its `develop`; CI checks for differences. `csharp-build-guard.sh` is specific to this repository.
 
 ## Testing
