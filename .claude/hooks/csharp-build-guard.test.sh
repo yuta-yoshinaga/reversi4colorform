@@ -50,4 +50,10 @@ rm "$R/変更 file.cs"
 : >"$LINT_LOG"
 [[ $(invoke 'git commit -m x') == '{}' ]]
 [[ ! -s "$LINT_LOG" ]]
+export LINT_RC=0
+# A commit with only a staged resource file still runs the build check.
+touch "$R/Only.resx"
+git -C "$R" add Only.resx
+[[ $(invoke 'git commit -m x') == '{}' ]]
+[[ $(wc -l <"$LINT_LOG") == 1 ]]
 echo 'csharp-build-guard: ok'
