@@ -1,5 +1,5 @@
 <!-- This setting exists only to compile-check the legacy project with the .NET SDK, including on Linux. -->
-<!-- Its condition may leave it inactive in Visual Studio MSBuild when MSBuildRuntimeType is not Core. -->
+<!-- In Visual Studio MSBuild, MSBuildRuntimeType is not Core, so the conditions turn it off. -->
 <!-- Outputs from this compile-check workflow are not distributable artifacts. -->
 <Project>
   <PropertyGroup Condition="'$(MSBuildRuntimeType)' == 'Core' and '$(TargetFrameworkIdentifier)' == '.NETFramework'">

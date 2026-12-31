@@ -36,7 +36,7 @@ targets = [
     path.decode()
     for path in tracked.stdout.split(b"\0")
     if path.endswith(b".cs")
-    ]
+]
 if not targets:
     print("coverage-gate: no tracked C# target files", file=sys.stderr)
     raise SystemExit(2)
@@ -58,7 +58,7 @@ for path in sorted(changed):
     if (
         path.startswith("Reversi4colorForm/Model/")
         and path.endswith(".cs")
-        ):
+    ):
         print(path)
 PY
 )

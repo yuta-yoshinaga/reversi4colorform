@@ -25,6 +25,6 @@ for h in hooks:
 assert not (tmp/'POISONED').exists()
 guard=next(h for h in hooks if 'bulk-add-guard.sh' in h['command'])
 p=subprocess.run(['bash','-c',guard['command']],cwd=tmp,input=json.dumps({'tool_input':{'command':'git add -A'}}),text=True,capture_output=True,timeout=15,env=env)
-assert p.returncode!=0 or json.loads(p.stdout).get('hookSpecificOutput',{}).get('permissionDecision')=='deny',(p.returncode,p.stdout,p.stderr)
+assert p.returncode==0 and json.loads(p.stdout).get('hookSpecificOutput',{}).get('permissionDecision')=='deny',(p.returncode,p.stdout,p.stderr)
 print('settings wiring, hook paths, and bulk-add positive control: ok')
 PYCODE

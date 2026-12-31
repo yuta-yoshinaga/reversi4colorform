@@ -1,0 +1,65 @@
+# Reversi4colorForm
+
+## Overview
+
+Reversi4colorForm is a four-player (black, white, blue, and red) Reversi Windows Forms application targeting .NET Framework 4.6.1. The default board is 12x12. The UI runs on Windows only.
+
+## Required tools
+
+- Docker or a host .NET SDK 10. `scripts/dotnet.sh` selects the host SDK when available and otherwise uses Docker.
+- Bash, Python 3, jq, and git.
+- Running the app and building `Setup/Setup.vdproj` require Windows and Visual Studio.
+
+## Commands
+
+```sh
+bash scripts/lint.sh
+bash scripts/test.sh
+bash scripts/test.sh --filter FullyQualifiedName~MoveFlipsEveryOtherColor
+bash .claude/skills/coverage-gate/scripts/coverage-gate.sh
+bash scripts/hooks-test.sh
+bash scripts/shared-hooks.sh check # requires network access
+bash .claude/receipt-check.sh
+```
+
+Run `bash scripts/lint.sh` once after cloning. The first run downloads the NuGet packages and can take several minutes, longer than the 180 seconds that `csharp-build-guard.sh` gets before a commit. Later runs take about 10 seconds.
+
+## Architecture
+
+- `Reversi4colorForm/Model/` contains UI-independent game logic: `MyReversi` manages the board and rules, `ReversiPlay` manages turns and CPU play, and `ReversiSetting`, `ReversiConst`, `HslColor`, and related classes hold settings, constants, color and game data.
+- `FormMain` and `SettingForm` provide the UI. `ReversiPlay` calls the UI through the `viewMsgDlg`, `drawSingle`, `curColMsg`, and `curStsMsg` delegates.
+- `Directory.Build.targets` is only for SDK compile checks. Its outputs are not distributable, and the app has not been verified by launching it. Do not build `Reversi4colorForm.sln` with `dotnet`; it includes `Setup.vdproj`. The test project is intentionally outside the solution for compatibility with older Visual Studio versions.
+- `docs/` contains generated Doxygen output; do not edit it by hand. GitHub Pages publishes `/docs` from `master`.
+- Files listed in `.claude/hooks/shared-hooks.manifest` are shared copies from go_trumpcards at the revision in `scripts/shared-hooks.conf`. Update their source there first, then use `bash scripts/shared-hooks.sh sync <commit>` with a commit from its `develop`; CI checks for differences. `csharp-build-guard.sh` is specific to this repository.
+
+## Testing
+
+Tests use xUnit and cover only `Model`. Avoid random CPU moves and assumptions about the opening move when the player is white. Arrange boards directly with helpers such as `setMasuStsForcibly`, or compare against values calculated by hand. When using `ReversiPlay`, set `mMode=1` (no CPU) and `mGameSpd=0` (no delay); after `reset()`, set `mPlayLock=0`. The coverage gate requires 80% of changed executable lines in changed `Model` files.
+
+Known issue: `MyReversi.makeMasuSts()` adds red stones to the blue count, so the red count is always zero. `ModelTest` therefore does not check blue or red counts. Add those checks when fixing the bug.
+
+## Git workflow
+
+- `develop` is the default branch and the target for pull requests.
+- Pushes and pull request merges require an explicit instruction from the user in that session.
+- `.github/workflows/deploy.yml` checks `github.ref == 'master'`; that condition is false on pull requests, whose ref is `refs/pull/...`, so its job never runs and no tag or release is created.
+
+## Commit message format
+
+Use Conventional Commits: `<type>[optional scope]: <description>`. Use a lowercase imperative description without a trailing period. Common types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, and `chore`. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer. The hooks refuse `git add -A` and `git commit -a`: add the files with `git add <file>` first.
+
+## Core principles
+
+- Find the root cause and keep changes focused.
+- Add or update a unit test with implementation changes.
+- Keep tests deterministic and failures clear.
+- Preserve encoding, byte order marks, line endings, tabs, and spacing in legacy files.
+
+## Skill routing
+
+- Coverage analysis and improvement: `.claude/skills/coverage-gate/SKILL.md`.
+- Preparing and landing a pull request: `.claude/skills/land-pr/SKILL.md`. Merge only after an explicit instruction in the current session.
+- Demonstrating that a test catches a regression: `.claude/skills/mutation-proof/SKILL.md`.
+- Reviewing tests for assertions that pass without checking behavior: `vacuous-test-hunter` agent.
+- Repository acceptance check: run `.claude/receipt-check.sh` directly.
+- C# development rules: `.claude/rules/csharp.md`.

@@ -62,8 +62,11 @@ PYCLEAN
 run 'base only change excluded' 0 env
 rm -f "$R/Reversi4colorForm/Model/New.cs"; run 'no changed target' 0 env
 # Form files are outside the coverage scope even when their C# lines change.
-echo 'class FormMain { void A() { int x = 2; } }' >"$R/FormMain.cs"; run 'form-only change has no target' 0 env
-rm -f "$R/FormMain.cs"
+git -C "$R" checkout -q develop
+git -C "$R" show develop:Reversi4colorForm/Model/Base.cs >"$R/Reversi4colorForm/Model/Base.cs"
+echo 'class FormMain { void A() { int x = 2; } }' >"$R/Reversi4colorForm/FormMain.cs"; run 'form-only change has no target' 0 env
+grep -Fq 'no changed in-scope C# files' "$TMP/out" || { echo 'FAIL form-only output'; cat "$TMP/out"; exit 1; }
+rm -f "$R/Reversi4colorForm/FormMain.cs"
 # Declarations alone pass without entries; a method body does not.
 git -C "$R" checkout -q topic
 rm -f "$R/Reversi4colorForm/Model/New.cs"
