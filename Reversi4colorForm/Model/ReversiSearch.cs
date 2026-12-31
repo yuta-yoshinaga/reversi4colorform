@@ -83,7 +83,7 @@ namespace Reversi4colorForm
 		///	@brief			強さに応じて試すマスの数を返します
 		///	@fn				static int budget(int type)
 		///	@param[in]		type			CPUの強さ
-		///	@return			試すマスの数。盤の大きさが変わっても、かかる時間が同じになります
+		///	@return			試すマスの数。大きな盤ほど、1 つの手を試す回数は減ります
 		////////////////////////////////////////////////////////////////////////////////
 		public static int budget(int type)
 		{
