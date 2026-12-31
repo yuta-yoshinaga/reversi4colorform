@@ -338,8 +338,14 @@ namespace Reversi4colorForm
 				else if(this.mCurColor == ReversiConst.REVERSI_STS_BLUE)		playCol = blu;
 				else															playCol = red;
 				tmpMsg1 = "プレイヤー1 = " + blk.ToString() + " プレイヤー2 = " + whi.ToString() + " プレイヤー3 = " + blu.ToString() + " プレイヤー4 = " + red.ToString();
+				// *** 最多が同数なら引き分け。CPU戦でプレイヤーが入っていなければ負け *** //
+				int maxCnt = 0;
+				if(maxCol == blk) maxCnt++;
+				if(maxCol == whi) maxCnt++;
+				if(maxCol == blu) maxCnt++;
+				if(maxCol == red) maxCnt++;
 				if (this.mSetting.mMode == ReversiConst.DEF_MODE_ONE) {
-					if (maxCol == blk && maxCol == whi && maxCol == blu && maxCol == red){
+					if (maxCnt > 1 && maxCol == playCol){
 						tmpMsg2 = "引き分けです。";
 					} else if (maxCol == playCol) {
 						tmpMsg2 = "あなたの勝ちです。";
@@ -347,7 +353,7 @@ namespace Reversi4colorForm
 						tmpMsg2 = "あなたの負けです。";
 					}
 				} else {
-					if (maxCol == blk && maxCol == whi && maxCol == blu && maxCol == red){
+					if (maxCnt > 1){
 						tmpMsg2 = "引き分けです。";
 					} else if(maxCol == blk) {
 						tmpMsg2 = "プレイヤー1の勝ちです。";
