@@ -46,6 +46,7 @@ Tests use xUnit and cover only `Model`. Avoid random CPU moves and assumptions a
 
 ## Git workflow
 
+- Renovate updates GitHub Actions, NuGet packages, the Doxygen release, and even-major .NET SDK long-term versions. It opens pull requests on Mondays, and CI tests them. Merging a Renovate pull request needs an instruction from the user. For Doxygen, update `DOXYGEN_SHA256` in `.github/workflows/api-docs.yml` by hand; otherwise Build API Docs fails. A new .NET version also needs the texts that name .NET 10 updated. No pull request check tries `release-tag.yml`, so read its changes before merging.
 - `develop` is the default branch and the target for pull requests.
 - `develop` and `master` require the four jobs of `ci.yml` and the two CodeQL checks (`Analyze (csharp, none)` and `CodeQL`) to pass; `develop` also requires `Build API Docs`, which does not run for `master`. When a job is renamed, change the required checks in the branch protection too. Administrators can bypass them; do not do that without an explicit instruction.
 - The default `GITHUB_TOKEN` permission is read-only. A workflow that writes must declare its own `permissions`.
