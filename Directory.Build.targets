@@ -1,0 +1,15 @@
+<!-- This setting exists only to compile-check the legacy project with the .NET SDK, including on Linux. -->
+<!-- Its condition may leave it inactive in Visual Studio MSBuild when MSBuildRuntimeType is not Core. -->
+<!-- Outputs from this compile-check workflow are not distributable artifacts. -->
+<Project>
+  <PropertyGroup Condition="'$(MSBuildRuntimeType)' == 'Core' and '$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildRuntimeType)' == 'Core' and '$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="System.Resources.Extensions" Version="6.0.0" GeneratePathProperty="true" />
+    <Reference Include="System.Resources.Extensions">
+      <HintPath>$(PkgSystem_Resources_Extensions)/lib/net461/System.Resources.Extensions.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>
