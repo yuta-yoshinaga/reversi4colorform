@@ -27,10 +27,15 @@ namespace Reversi4colorForm.Tests
 
 		private static ReversiPlay Game(int mode, int player = 1, int moves = 0)
 		{
-			var play = New(mode, player);
-			play.reset();
-			for (var i = 0; i < moves; i++) PlayFirstLegal(play);
-			return play;
+			// The CPUs move at random and sometimes finish the game this early. Such a game has no save.
+			for (var attempt = 0; attempt < 20; attempt++)
+			{
+				var play = New(mode, player);
+				play.reset();
+				for (var i = 0; i < moves && play.mGameEndSts == 0; i++) PlayFirstLegal(play);
+				if (play.mGameEndSts == 0) return play;
+			}
+			throw new System.InvalidOperationException("every game was finished early");
 		}
 
 		private static void PlayFirstLegal(ReversiPlay play)
