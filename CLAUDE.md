@@ -26,9 +26,9 @@ Run `bash scripts/lint.sh` once after cloning. The first run downloads the NuGet
 
 ## Architecture
 
-- `Reversi4colorForm/Model/` contains UI-independent game logic: `MyReversi` manages the board and rules, `ReversiPlay` manages turns and CPU play, and `ReversiSetting`, `ReversiConst`, `HslColor`, and related classes hold settings, constants, color and game data.
-- `FormMain` and `SettingForm` provide the UI. `ReversiPlay` calls the UI through the `viewMsgDlg`, `drawSingle`, `curColMsg`, and `curStsMsg` delegates.
-- `Directory.Build.targets` is only for SDK compile checks. Its outputs are not distributable. `scripts/build-app.ps1` builds the app to ship with the MSBuild of Visual Studio, and `scripts/smoke-app.ps1` checks that its window opens; both run on Windows only, in the `Windows App` job. That job keeps the built app as the artifact `app` for 14 days. Do not build `Reversi4colorForm.sln` with `dotnet`; it includes `Setup.vdproj`. The test project is intentionally outside the solution for compatibility with older Visual Studio versions.
+- `Reversi4colorForm/Model/` contains UI-independent game logic: `MyReversi` manages the board and rules, `ReversiPlay` manages turns, undo, saved games and CPU play, `ReversiSearch` chooses the moves of the two stronger CPUs with random games, `ReversiRecord` and `ReversiSave` are the files kept between starts, and `ReversiSetting`, `ReversiConst`, `HslColor`, and related classes hold settings, constants, color and game data.
+- `FormMain` and `SettingForm` provide the UI. `ReversiPlay` calls the UI through the `viewMsgDlg`, `drawSingle`, `curColMsg`, `curStsMsg`, `lastMove`, `moves`, and `gameResult` delegates. The form calls `ReversiPlay` in a `Task`, never on the UI thread: a move holds a lock while the delegates wait for the UI thread.
+- `Directory.Build.targets` is only for SDK compile checks. Its outputs are not distributable. `scripts/build-app.ps1` builds the app to ship with the MSBuild of Visual Studio, `scripts/smoke-app.ps1` checks that its window opens, and `scripts/try-forms.ps1` plays a few moves in it; all run on Windows only, in the `Windows App` job. That job keeps the built app as the artifact `app` and pictures of its windows as `screen` for 14 days; look at the pictures after a change to the forms. Do not build `Reversi4colorForm.sln` with `dotnet`; it includes `Setup.vdproj`. The test project is intentionally outside the solution for compatibility with older Visual Studio versions.
 - `.github/workflows/api-docs.yml` generates the API documentation from the comments with `Doxygen/Doxyfile.doxy` and publishes it to https://yuta-yoshinaga.github.io/reversi4colorform/ on every push to `develop`. Pull requests only generate it. Warnings do not fail it, because many old comments are incomplete; describe new members anyway. Do not commit `Doxygen/html/`.
 - Files listed in `.claude/hooks/shared-hooks.manifest` are shared copies from go_trumpcards at the revision in `scripts/shared-hooks.conf`. Update their source there first, then use `bash scripts/shared-hooks.sh sync <commit>` with a commit from its `develop`; CI checks for differences. `csharp-build-guard.sh` is specific to this repository.
 
@@ -42,7 +42,7 @@ Tests use xUnit and cover only `Model`. Avoid random CPU moves and assumptions a
 2. Run the coverage gate for `Model` changes and review its changed-line result.
 3. Run `bash scripts/hooks-test.sh` for hook, workflow, or repository instruction changes.
 4. Review the diff for unintended files and confirm documented paths and commands exist.
-5. CI only checks that the window opens. Say so when a change to the forms was not tried by hand on Windows.
+5. CI only opens the windows and plays a few moves (`scripts/try-forms.ps1`). Say so when a change to the forms was not tried by hand on Windows.
 
 ## Git workflow
 
