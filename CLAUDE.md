@@ -51,7 +51,7 @@ Tests use xUnit and cover only `Model`. Avoid random CPU moves and assumptions a
 - The default `GITHUB_TOKEN` permission is read-only. A workflow that writes must declare its own `permissions`.
 - GitHub disables a workflow with a schedule after a long time without activity. When the CodeQL checks are missing on a pull request, run `gh workflow enable codeql-analysis.yml` and push again.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
-- A push to `master` creates a version tag without a `v` prefix and a GitHub Release (`.github/workflows/release-tag.yml`). Confirm a merge into `master` separately with the user. No pull request check tries this workflow.
+- A push to `master` creates a version tag without a `v` prefix and a GitHub Release (`.github/workflows/release-tag.yml`). Confirm a merge into `master` separately with the user. No pull request check tries this workflow. The release carries the zip made by `scripts/package-app.sh`; if the upload fails after the release was created, attach the files by hand with `gh release upload`, because a rerun makes no release.
 
 ## Commit message format
 
