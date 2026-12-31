@@ -23,7 +23,7 @@
 
 ## Usage
 ### Download
-[Releases](https://github.com/yuta-yoshinaga/reversi4colorform/releases) から zip をダウンロードして展開し、`Reversi4colorForm.exe` を実行してください。Windows と .NET Framework 4.6.1 以降が必要です。署名がないため、Windows の警告が出たり、起動がブロックされたりすることがあります。
+[Releases](https://github.com/yuta-yoshinaga/reversi4colorform/releases) から `Reversi4colorForm-Setup-X.Y.Z.exe` または zip をダウンロードできます。インストーラーは管理者権限なしで現在のユーザーにインストールされ、アプリ一覧から削除できます。アンインストール後も設定、対局記録、進行中の対局は `C:\ProgramData\Y.Y Magic\Reversi4ColorForm` に残ります。zip はインストール不要で、展開して `Reversi4colorForm.exe` を実行してください。`.sha256` ファイルでダウンロードしたファイルを確認できます。署名がないため SmartScreen の警告が出た場合は、「詳細情報」→「実行」を選んでください。起動がブロックされることもあります。Windows と .NET Framework 4.6.1 以降が必要です。
 
 ### Install
 ```sh
