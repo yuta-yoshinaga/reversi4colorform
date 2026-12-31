@@ -37,6 +37,7 @@ namespace Reversi4colorForm
 		private int _mAssist = ReversiConst.DEF_ASSIST_ON;							//!< アシスト
 		private int _mGameSpd = ReversiConst.DEF_GAME_SPD_MID;						//!< ゲームスピード
 		private int _mEndAnim = ReversiConst.DEF_END_ANIM_ON;						//!< ゲーム終了アニメーション
+		private int _mTheme = 0;													//!< テーマ
 		private int _mMasuCntMenu = ReversiConst.DEF_MASU_CNT_12;					//!< マスの数
 		private int _mMasuCnt = ReversiConst.DEF_MASU_CNT_12_VAL;					//!< マスの数
 		private int _mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL2;			//!< CPU対戦時のインターバル(msec)
@@ -81,6 +82,13 @@ namespace Reversi4colorForm
 		{
 			get { return _mEndAnim; }
 			set { _mEndAnim = value; }
+		}
+		/// @brief テーマ番号
+		/// @fn int mTheme
+		public int mTheme
+		{
+			get { return _mTheme; }
+			set { _mTheme = value; }
 		}
 		public int mMasuCntMenu
 		{
@@ -209,6 +217,7 @@ namespace Reversi4colorForm
 			mAssist = ReversiConst.DEF_ASSIST_ON;							// アシスト
 			mGameSpd = ReversiConst.DEF_GAME_SPD_MID;						// ゲームスピード
 			mEndAnim = ReversiConst.DEF_END_ANIM_ON;						// ゲーム終了アニメーション
+			mTheme = 0;										// テーマ
 			mMasuCntMenu = ReversiConst.DEF_MASU_CNT_12;					// マスの数
 			mMasuCnt = ReversiConst.DEF_MASU_CNT_12_VAL;					// マスの数
 			mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL2;			// CPU対戦時のインターバル(msec)
