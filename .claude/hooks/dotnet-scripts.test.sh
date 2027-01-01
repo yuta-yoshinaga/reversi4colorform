@@ -64,13 +64,14 @@ printf '%s\n' "$*" >>"$LOG"
 if [[ -n ${FAIL_MATCH:-} && "$*" == *"$FAIL_MATCH"* ]]; then exit 7; fi
 D
 chmod +x "$TMP/lintbin/dotnet"
-for failure in none Reversi4colorForm.csproj Reversi4colorForm.Tests.csproj; do
+for failure in none Reversi4colorForm.csproj Reversi4colorForm.Tests.csproj UpdateTest.csproj; do
   : >"$LOG"
   rc=0; PATH="$TMP/lintbin:$PATH" LOG="$LOG" FAIL_MATCH="${failure/none/}" bash "$TMP/lintrepo/scripts/lint.sh" >/dev/null 2>&1 || rc=$?
   if [[ $failure == none ]]; then [[ $rc == 0 ]] || { echo 'FAIL lint rejected successful builds'; exit 1; }
   else [[ $rc != 0 ]] || { echo "FAIL lint accepted failure in $failure"; exit 1; }; fi
-  [[ $(wc -l <"$LOG") == 2 ]] || { echo "FAIL lint did not invoke both projects for $failure"; exit 1; }
+  [[ $(wc -l <"$LOG") == 3 ]] || { echo "FAIL lint did not invoke all projects for $failure"; exit 1; }
   grep -q 'Reversi4colorForm/Reversi4colorForm.csproj' "$LOG" || { echo 'FAIL app project not built'; exit 1; }
   grep -q 'Reversi4colorForm.Tests/Reversi4colorForm.Tests.csproj' "$LOG" || { echo 'FAIL test project not built'; exit 1; }
+  grep -q 'tools/UpdateTest/UpdateTest.csproj' "$LOG" || { echo 'FAIL update test project not built'; exit 1; }
 done
 echo 'dotnet scripts: ok' 
