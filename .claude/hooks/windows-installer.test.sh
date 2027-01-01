@@ -28,7 +28,31 @@ assert 'ArchitecturesInstallIn64BitMode' not in text, 'the install mode of a pub
 assert 'IsDotNetInstalled' not in text, 'the app brings its own .NET'
 # Version 1 left this file behind.
 assert re.search(r'^\[InstallDelete\]\nType: files; Name: "\{app\}\\Reversi4colorForm\.exe\.config"$', text, re.M), 'the old config must go'
-assert re.findall(r'^Source: "([^"]+)"', text, re.M) == ['..\\artifacts\\app\\Reversi4colorForm.exe', '..\\artifacts\\app\\DOTNET-LICENSE.txt', '..\\artifacts\\app\\DOTNET-THIRD-PARTY-NOTICES.txt', '..\\LICENSE'], 'the shipped files'
+assert re.findall(r'^Source: "([^"]+)"', text, re.M) == ['{#AppDir}\\Reversi4colorForm.exe', '{#AppDir}\\DOTNET-LICENSE.txt', '{#AppDir}\\DOTNET-THIRD-PARTY-NOTICES.txt', '..\\LICENSE'], 'the shipped files'
+
+# Released apps update themselves by these names and arguments, so they must never change.
+run = [line for line in iss if line.startswith('Filename: "{app}\\Reversi4colorForm.exe";')]
+assert run == [
+    'Filename: "{app}\\Reversi4colorForm.exe"; Description: "{cm:LaunchProgram,Reversi4colorForm}"; Flags: nowait postinstall skipifsilent; Check: not IsUpdate',
+    'Filename: "{app}\\Reversi4colorForm.exe"; Flags: nowait; Check: IsUpdate',
+], run
+assert "ExpandConstant('{param:UPDATE|0}') = '1'" in text
+assert 'function PrepareToInstall(var NeedsRestart: Boolean): String;' in text
+updater = (root / 'Reversi4colorForm/Model/ReversiUpdater.cs').read_text()
+for literal in ('Reversi4colorForm-Setup-', '/UPDATE=1', 'https://api.github.com/repos/yuta-yoshinaga/reversi4colorform/releases/latest'):
+    assert literal in updater, literal
+assert '{268DA31E-E2FB-458F-93B4-B18AF000548C}_is1' in (root / 'Reversi4colorForm/UpdateHost.cs').read_text()
+# The installer closes programs that hold the app. On a CI machine that can freeze the machine, so only tests turn it off.
+assert '#define CloseApps "yes"' in text and 'CloseApplications={#CloseApps}' in iss
+for name in ('ci.yml', 'release-tag.yml'):
+    workflow = (root / '.github/workflows' / name).read_text()
+    for line in workflow.splitlines():
+        if '-CloseApps' in line:
+            assert '-Version 99.0.0' in line, (name, 'a published installer must close programs', line)
+    assert './scripts/build-app.ps1 -Version 99.0.0 -OutDir artifacts/next/app' in workflow, name
+    assert './scripts/build-installer.ps1 -Version 99.0.0 -AppDir artifacts/next/app -OutDir artifacts/next/installer -CloseApps no' in workflow, name
+    assert '-NextInstaller artifacts/next/installer/Reversi4colorForm-Setup-99.0.0.exe -NextVersion 99.0.0 -NextApp artifacts/next/app' in workflow, name
+assert "'/NOCLOSEAPPLICATIONS'" in (root / 'scripts/test-installer.ps1').read_text()
 
 def ordered(text, *parts):
     at = -1
