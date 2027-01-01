@@ -154,9 +154,9 @@ $locked = [IO.File]::Open("$app\Reversi4colorForm.exe", 'Open', 'Read', 'Read')
 try {
   Run $Installer 'update-locked.log' -MustFail -Update
   Assert (Test-Path "$app\Reversi4colorForm.exe.config") 'a refused update deletes nothing'
-  AssertInstalled $NextVersion $nextAppPath
 } finally { $locked.Dispose() }
 Remove-Item "$app\Reversi4colorForm.exe.config" -Force
+AssertInstalled $NextVersion $nextAppPath
 
 # If the lock is released shortly, the updater waits for it and completes the install.
 $locked = [IO.File]::Open("$app\Reversi4colorForm.exe", 'Open', 'Read', 'Read')
