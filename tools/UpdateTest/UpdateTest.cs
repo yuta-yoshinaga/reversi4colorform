@@ -32,10 +32,10 @@ internal static class UpdateTest
             try
             {
                 var found = look();
-                if (!EqualityComparer<T>.Default.Equals(found, default)) { Console.WriteLine("window-test: ok: " + what); return found; }
+                if (!EqualityComparer<T>.Default.Equals(found, default)) { Console.WriteLine("update-test: ok: " + what); return found; }
             }
             catch (Exception ex) when (ex is ElementNotAvailableException or ElementNotEnabledException or COMException or IOException or UnauthorizedAccessException or InvalidOperationException) { }
-            if (DateTime.UtcNow > until) throw new TimeoutException("window-test: waited too long for: " + what);
+            if (DateTime.UtcNow > until) throw new TimeoutException("update-test: waited too long for: " + what);
             System.Windows.Forms.Application.DoEvents();
             Thread.Sleep(100);
         }
@@ -46,12 +46,15 @@ internal static class UpdateTest
             .SelectMany(window => window.FindAll(TreeScope.Subtree, new PropertyCondition(property, value)).Cast<AutomationElement>());
     private static AutomationElement ById(int pid, string id) => Elements(pid, AutomationElement.AutomationIdProperty, id).FirstOrDefault();
 
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+    private static extern bool PostMessageW(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+
+    // InvokePattern would wait here until the modal window that the button opens is closed again.
     private static void Click(int pid, string id) => WaitFor(() =>
     {
+        const uint BM_CLICK = 0x00F5;
         var button = ById(pid, id);
-        if (button == null) return false;
-        ((InvokePattern)button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
-        return true;
+        return button != null && button.Current.IsEnabled && PostMessageW(new IntPtr(button.Current.NativeWindowHandle), BM_CLICK, IntPtr.Zero, IntPtr.Zero);
     }, "a click on " + id);
 
     private static void WaitForGame(int pid, string moves, string what) =>
@@ -87,7 +90,7 @@ internal static class UpdateTest
             graphics.CopyFromScreen(0, 0, 0, 0, size);
             bitmap.Save("artifacts/screen/update-failure.png");
         }
-        catch (Exception ex) { Console.Error.WriteLine("window-test: no picture of the screen: " + ex.Message); }
+        catch (Exception ex) { Console.Error.WriteLine("update-test: no picture of the screen: " + ex.Message); }
     }
 
     public static void SaveFailureScreen() => SaveScreen();
@@ -135,13 +138,13 @@ internal static class UpdateTest
             WaitForGame(pid, moves, "the installed app goes on with the saved game");
             Assert(File.Exists(state), "the time of the check is kept");
 
-            Click(pid, "btn_setting");
+            Click(pid, "button2");
             var auto = AutoCheck(pid);
             Assert(auto.Current.ToggleState == ToggleState.On, "the check at the start is on");
             auto.Toggle();
             Click(pid, "buttonSave");
             WaitFor(() => File.ReadAllText(state).Contains("\"auto\":false", StringComparison.Ordinal), "the check at the start is turned off");
-            Click(pid, "btn_setting");
+            Click(pid, "button2");
             Assert(AutoCheck(pid).Current.ToggleState == ToggleState.Off, "the settings show that it is off");
 
             gitHub.Corrupt = true;
@@ -180,13 +183,13 @@ internal static class UpdateTest
         catch
         {
             SaveScreen();
-            Console.Error.WriteLine("window-test: requests: " + string.Join(" | ", gitHub.Urls.Concat(gitHub.Errors)));
+            Console.Error.WriteLine("update-test: requests: " + string.Join(" | ", gitHub.Urls.Concat(gitHub.Errors)));
             throw;
         }
         finally
         {
             store.Remove(certificate);
-            try { Running(exe)?.Kill(true); } catch (Exception ex) { Console.Error.WriteLine("window-test: " + ex.Message); }
+            try { Running(exe)?.Kill(true); } catch (Exception ex) { Console.Error.WriteLine("update-test: " + ex.Message); }
         }
     }
 }
