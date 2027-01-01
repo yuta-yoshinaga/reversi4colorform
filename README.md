@@ -11,6 +11,7 @@
 - 待った (`UNDO`)、棋譜、最後に置かれたコマの印があります
 - CPU 対戦の戦績を強さごとに数えます。待ったを使った対局は数えません
 - 途中で閉じても、次に起動したときに続きから始められます
+- 新しい版が出ると知らせ、選べばアプリが自分で入れ替わります
 
 ### キーボード操作
 | キー | 動作 |
@@ -23,7 +24,10 @@
 
 ## Usage
 ### Download
-[Releases](https://github.com/yuta-yoshinaga/reversi4colorform/releases) から `Reversi4colorForm-Setup-X.Y.Z.exe` または zip をダウンロードできます。インストーラーは管理者権限なしで現在のユーザーにインストールされ、アプリ一覧から削除できます。アンインストール後も設定、対局記録、進行中の対局は `C:\ProgramData\Y.Y Magic\Reversi4ColorForm` に残ります。zip はインストール不要で、展開して `Reversi4colorForm.exe` を実行してください。`.sha256` ファイルでダウンロードしたファイルを確認できます。署名がないため SmartScreen の警告が出た場合は、「詳細情報」→「実行」を選んでください。起動がブロックされることもあります。Windows と .NET Framework 4.6.1 以降が必要です。
+[Releases](https://github.com/yuta-yoshinaga/reversi4colorform/releases) から `Reversi4colorForm-Setup-X.Y.Z.exe` または zip をダウンロードできます。対応 OS は 64-bit Windows 10 または 11 です。.NET のインストールは不要です。32-bit Windows と Windows 7 / 8 は動作しません。これらの OS では 1.2.0 が最終バージョンです。インストーラーは管理者権限なしで現在のユーザーにインストールされ、アプリ一覧から削除できます。アンインストール後も設定、対局記録、進行中の対局は `C:\ProgramData\Y.Y Magic\Reversi4ColorForm` に残ります。zip はインストール不要で、展開して `Reversi4colorForm.exe` を実行してください。`.sha256` ファイルでダウンロードしたファイルを確認できます。署名がないため SmartScreen の警告が出た場合は、「詳細情報」→「実行」を選んでください。起動がブロックされることもあります。
+
+### Update
+起動時に 1 日 1 回 GitHub で最新リリースを確認し、新しい版があればお知らせします。「はい」を選ぶとダウンロード、検証、入れ替えを行い、アプリを開き直します。対局は続きから遊べます。自動で更新することはありません。SETTING の「更新」から「今すぐ確認」を使え、起動時の確認もオフにできます。zip 版はダウンロードページを開くだけです。対局や設定は送信しません。1.2.0 以前にはこの機能がないため、新しい版を一度手動でインストールしてください。
 
 ### Install
 ```sh
