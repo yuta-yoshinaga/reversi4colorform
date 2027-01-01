@@ -90,7 +90,7 @@ namespace Reversi4colorForm
 		/// <summary>更新確認を一つだけ実行し、実行中の呼び出しは同じ結果を待ちます。</summary>
 		public Task checkAsync(bool manual)
 		{
-			if (runningCheck != null)
+			if (runningCheck is { IsCompleted: false })
 			{
 				if (manual) runningManual = true;
 				return runningCheck;
@@ -155,7 +155,6 @@ namespace Reversi4colorForm
 			}
 			finally
 			{
-				runningCheck = null;
 				runningManual = false;
 			}
 		}
