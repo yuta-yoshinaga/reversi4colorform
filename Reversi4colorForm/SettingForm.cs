@@ -80,9 +80,9 @@ namespace Reversi4colorForm
 		////////////////////////////////////////////////////////////////////////////////
 		private void configureUpdateControls()
 		{
-			this.groupBoxUpdate = new GroupBox { Name = "groupBoxUpdate", Text = "更新", Location = new Point(12, 236), Size = new Size(302, 62) };
-			this.checkBoxUpdateAuto = new CheckBox { Name = "checkBoxUpdateAuto", Text = "起動時に確認する", AutoSize = true, Location = new Point(10, 26) };
-			this.buttonUpdateCheck = new Button { Name = "buttonUpdateCheck", Text = "今すぐ確認", Location = new Point(174, 22), Size = new Size(116, 25) };
+			this.groupBoxUpdate = new GroupBox { Name = "groupBoxUpdate", Text = "更新", Location = new Point(this.groupBoxEndAnim.Left, this.groupBoxMasuCntMenu.Top), Size = new Size(this.themeGroupBox.Right - this.groupBoxEndAnim.Left, this.groupBoxMasuCntMenu.Height) };
+			this.checkBoxUpdateAuto = new CheckBox { Name = "checkBoxUpdateAuto", Text = "起動時に確認する", AutoSize = true, Location = new Point(10, 18) };
+			this.buttonUpdateCheck = new Button { Name = "buttonUpdateCheck", Text = "今すぐ確認", Location = new Point(174, 14), Size = new Size(116, 25) };
 			this.buttonUpdateCheck.Click += async (sender, e) =>
 			{
 				if (this.updater == null) return;
@@ -95,10 +95,6 @@ namespace Reversi4colorForm
 			this.Controls.Add(this.groupBoxUpdate);
 			this.groupBoxUpdate.Enabled = this.updater != null;
 			this.checkBoxUpdateAuto.Checked = this.updater == null || this.updater.getAuto();
-			this.buttonDefault.Top = 320;
-			this.buttonSave.Top = 320;
-			this.buttonCancel.Top = 320;
-			this.ClientSize = new Size(this.ClientSize.Width, 360);
 		}
 
 		////////////////////////////////////////////////////////////////////////////////
