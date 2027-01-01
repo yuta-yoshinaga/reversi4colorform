@@ -54,7 +54,9 @@ internal static class UpdateTest
     {
         const uint BM_CLICK = 0x00F5;
         var button = ById(pid, id);
-        return button != null && button.Current.IsEnabled && PostMessageW(new IntPtr(button.Current.NativeWindowHandle), BM_CLICK, IntPtr.Zero, IntPtr.Zero);
+        if (button == null || !button.Current.IsEnabled) return false;
+        button.SetFocus(); // A person's click would bring the window to the front.
+        return PostMessageW(new IntPtr(button.Current.NativeWindowHandle), BM_CLICK, IntPtr.Zero, IntPtr.Zero);
     }, "a click on " + id);
 
     private static void WaitForGame(int pid, string moves, string what) =>
@@ -156,6 +158,9 @@ internal static class UpdateTest
             gitHub.Corrupt = false;
             using var second = Process.Start(start);
             WaitForGame(second.Id, moves, "a second copy is open");
+            // It covers the first copy, and only the window in front has the keyboard.
+            second.Refresh();
+            ((WindowPattern)AutomationElement.FromHandle(second.MainWindowHandle).GetCurrentPattern(WindowPattern.Pattern)).SetWindowVisualState(WindowVisualState.Minimized);
             Click(pid, "buttonUpdateCheck");
             Answer(pid, nextVersion, Yes);
             var blocked = MessageBox(pid, "ほかにも開いています", "the update is blocked while a second copy is open");
