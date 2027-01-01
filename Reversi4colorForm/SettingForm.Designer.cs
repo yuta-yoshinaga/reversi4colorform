@@ -412,7 +412,6 @@
             // radioButtonMasuCntMenu1
             // 
             this.radioButtonMasuCntMenu1.AutoSize = true;
-            this.radioButtonMasuCntMenu1.Enabled = false;
             this.radioButtonMasuCntMenu1.Location = new System.Drawing.Point(7, 19);
             this.radioButtonMasuCntMenu1.Name = "radioButtonMasuCntMenu1";
             this.radioButtonMasuCntMenu1.Size = new System.Drawing.Size(29, 16);
