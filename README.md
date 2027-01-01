@@ -1,13 +1,23 @@
 # Reversi4colorForm
+[![CI](https://github.com/yuta-yoshinaga/reversi4colorform/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/yuta-yoshinaga/reversi4colorform/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/yuta-yoshinaga/reversi4colorform)](https://github.com/yuta-yoshinaga/reversi4colorform/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 リバーシアルゴリズムをC#で実装
 
 ## Description
 リバーシのアルゴリズムをC#で実装したプロジェクトです。
 
+## Rules
+- プレイヤー 1（黒）、2（白）、3（青）、4（赤）の順に打ちます
+- 相手のコマを自分のコマで挟むと、自分の色になります。挟むコマは何色が混ざっていてもかまいません
+- 置ける場所がないプレイヤーの番は飛ばします
+- 誰も置けなくなったら終わりで、コマが一番多いプレイヤーの勝ちです。一番多いプレイヤーが 2 人以上なら引き分けです
+
 ## Features
 - 黒、白、青、赤の 4 色で対戦します。CPU 3 人との対戦と、4 人での対戦ができます
 - CPU の強さは 4 段階です。「やや強い」と「強い」は、乱数で最後まで打つ試し打ちを繰り返して、勝率の高い手を選びます
-- 盤の大きさ、コマと盤の色、画面のテーマを選べます
+- 盤の大きさ (6×6 から 20×20)、コマと盤の色、画面のテーマを選べます
 - 待った (`UNDO`)、棋譜、最後に置かれたコマの印があります
 - CPU 対戦の戦績を強さごとに数えます。待ったを使った対局は数えません
 - 途中で閉じても、次に起動したときに続きから始められます
@@ -41,8 +51,17 @@ Docker または .NET SDK 10 が必要です。`bash scripts/lint.sh` でアプ�
 ### Deploy
 [API Document](https://yuta-yoshinaga.github.io/reversi4colorform/)
 
-## Future Releases
-TensorFlowを使って、AIの更新がしたい。
+## ほかの版
+
+同じリバーシを、ほかの言語でも作っています。
+
+2 色のアプリ: [Electron（Windows・Mac・Linux）](https://github.com/yuta-yoshinaga/electron_reversi) ／ [WPF（Windows）](https://github.com/yuta-yoshinaga/reversiwpf) ／ [Windows Forms（Windows）](https://github.com/yuta-yoshinaga/reversiform)
+
+4 色のアプリ: [Electron（Windows・Mac・Linux）](https://github.com/yuta-yoshinaga/electron_reversi4color) ／ [WPF（Windows）](https://github.com/yuta-yoshinaga/reversi4colorwpf)
+
+ブラウザで遊べる 2 色の版: [Go](https://github.com/yuta-yoshinaga/reversigo) ／ [Rust](https://github.com/yuta-yoshinaga/reversirust) ／ [Zig](https://github.com/yuta-yoshinaga/reversizig) ／ [Kotlin](https://github.com/yuta-yoshinaga/reversikotlin) ／ [Swift](https://github.com/yuta-yoshinaga/reversiswift) ／ [Haskell](https://github.com/yuta-yoshinaga/reversihaskell) ／ [Elixir](https://github.com/yuta-yoshinaga/reversielixir) ／ [Ruby](https://github.com/yuta-yoshinaga/reversiruby) ／ [PHP](https://github.com/yuta-yoshinaga/reversiphp) ／ [Python](https://github.com/yuta-yoshinaga/ReversiPython) ／ [Java](https://github.com/yuta-yoshinaga/reversijava) ／ [Spring Boot](https://github.com/yuta-yoshinaga/reversispring) ／ [Node.js](https://github.com/yuta-yoshinaga/reversinodejs) ／ [ASP.NET Core](https://github.com/yuta-yoshinaga/ReversiAspDotNetCore)
+
+ブラウザで遊べる 4 色の版: [Java](https://github.com/yuta-yoshinaga/reversi4colorjava) ／ [PHP](https://github.com/yuta-yoshinaga/reversi4colorphp)
 
 ## Contribution
 1. Fork it  

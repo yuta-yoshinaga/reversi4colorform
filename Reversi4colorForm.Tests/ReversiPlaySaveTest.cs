@@ -116,6 +116,25 @@ namespace Reversi4colorForm.Tests
 		}
 
 		[Fact]
+		public void A6By6GameGoesOnFromItsSave()
+		{
+			var play = New(FourPlayers, size: 6);
+			play.reset();
+			for (var i = 0; i < 3; i++) PlayFirstLegal(play);
+			var serializer = new XmlSerializer(typeof(ReversiSave));
+			var text = new StringWriter();
+			serializer.Serialize(text, play.getSave());
+			var restored = New(FourPlayers, size: 6);
+
+			Assert.True(restored.restore((ReversiSave)serializer.Deserialize(new StringReader(text.ToString()))));
+			Assert.Equal(6, restored.mSetting.mMasuCnt);
+			Assert.Equal(Board(play), Board(restored));
+			Assert.Equal(play.mCurColor, restored.mCurColor);
+			PlayFirstLegal(restored);
+			Assert.True(restored.mReversi.getHistoryCnt() > play.mReversi.getHistoryCnt());
+		}
+
+		[Fact]
 		public void AFinishedOrUntouchedGameIsNotSaved()
 		{
 			Assert.Null(Game(FourPlayers).getSave());
