@@ -61,6 +61,8 @@ namespace Reversi4colorForm
 		private System.Random r = new System.Random();			//!< 乱数
 		private readonly object _playLock = new object();		//!< プレイ、待った、リセット排他制御
 		private int _mUndone = 0;								//!< 待った使用フラグ
+		private volatile ReversiSetting _mNextSetting = null;	//!< 次に使う設定
+		private bool resultSent = false;						//!< 対局結果を通知したか
 		private volatile int _mResetPending = 0;				//!< リセット待ち数
 		private LastMove _lastMove = null;						//!< 最後の着手通知コールバック
 		private Moves _moves = null;							//!< 手順通知コールバック
@@ -125,6 +127,9 @@ namespace Reversi4colorForm
 		}
 		public int mResetPending { get { return _mResetPending; } }
 		public int mUndone { get { return _mUndone; } set { _mUndone = value; } }
+		/// @brief 次に使う設定です。applyNextSetting で使い始めます。
+		/// @fn ReversiSetting mNextSetting
+		public ReversiSetting mNextSetting { get { return _mNextSetting; } set { _mNextSetting = value; } }
 		public LastMove lastMove { get { return _lastMove; } set { _lastMove = value; } }
 		public Moves moves { get { return _moves; } set { _moves = value; } }
 		/// @brief 対局結果通知コールバックです。
@@ -229,6 +234,7 @@ namespace Reversi4colorForm
 
 			if (this.mReversi.getColorEna(this.mCurColor) == 0) {
 				if (this.mReversi.setMasuSts(this.mCurColor, y, x) == 0) {
+					if (this.mReversi.getGameEndSts() != 0) this.sendGameResult();		// 描画中に閉じても結果を残す
 					if (this.mSetting.mAssist == ReversiConst.DEF_ASSIST_ON) {
 						// *** メッセージ送信 *** //
 						this.execMessage(ReversiConst.LC_MSG_ERASE_INFO_ALL, null);
@@ -366,26 +372,10 @@ namespace Reversi4colorForm
 				this.mGameEndSts = 1;
 				// *** ゲーム終了メッセージ *** //
 				string tmpMsg1, tmpMsg2, msgStr;
-				int blk, whi, blu, red, maxCol, playCol;
-				blk = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_BLACK);
-				whi = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_WHITE);
-				blu = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_BLUE);
-				red = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_RED);
-				maxCol = blk;
-				if(maxCol < whi) maxCol = whi;
-				if(maxCol < blu) maxCol = blu;
-				if(maxCol < red) maxCol = red;
-				if(this.mCurColor == ReversiConst.REVERSI_STS_BLACK)			playCol = blk;
-				else if(this.mCurColor == ReversiConst.REVERSI_STS_WHITE)		playCol = whi;
-				else if(this.mCurColor == ReversiConst.REVERSI_STS_BLUE)		playCol = blu;
-				else															playCol = red;
+				int blk, whi, blu, red, maxCol, maxCnt, playCol;
+				this.getGameCounts(out blk, out whi, out blu, out red, out maxCol, out maxCnt, out playCol);
 				tmpMsg1 = "プレイヤー1 = " + blk.ToString() + " プレイヤー2 = " + whi.ToString() + " プレイヤー3 = " + blu.ToString() + " プレイヤー4 = " + red.ToString();
 				// *** 最多が同数なら引き分け。CPU戦でプレイヤーが入っていなければ負け *** //
-				int maxCnt = 0;
-				if(maxCol == blk) maxCnt++;
-				if(maxCol == whi) maxCnt++;
-				if(maxCol == blu) maxCnt++;
-				if(maxCol == red) maxCnt++;
 				if (this.mSetting.mMode == ReversiConst.DEF_MODE_ONE) {
 					if (maxCnt > 1 && maxCol == playCol){
 						tmpMsg2 = "引き分けです。";
@@ -409,17 +399,10 @@ namespace Reversi4colorForm
 				}
 				msgStr = tmpMsg1 + tmpMsg2;
 				if (this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && this.mUndone != 0) msgStr += "\n待ったを使ったので、戦績には数えません。";
-				int winner = ReversiConst.REVERSI_STS_NONE;
-				if (!(maxCnt > 1 && (this.mSetting.mMode == ReversiConst.DEF_MODE_TWO || maxCol == playCol))) {
-					if (blk == maxCol) winner = ReversiConst.REVERSI_STS_BLACK;
-					else if (whi == maxCol) winner = ReversiConst.REVERSI_STS_WHITE;
-					else if (blu == maxCol) winner = ReversiConst.REVERSI_STS_BLUE;
-					else winner = ReversiConst.REVERSI_STS_RED;
-				}
-				int player = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && this.mUndone == 0 ? this.mSetting.mPlayer : 0;
 				// *** 終了アニメの途中でやめても戦績に残るように、先に知らせる *** //
-				if (this._gameResult != null) this._gameResult(winner, player, this.mSetting.mType);
+				this.sendGameResult();
 				if (this.mResetPending != 0) return;
+				this.sendLastMove();							// 終了アニメに印を出さない
 				var waitTime = this.gameEndAnimExec();					// 終了アニメ実行
 				if (this.mResetPending != 0) return;
 				this.mPlayLock = 1;		
@@ -620,6 +603,7 @@ namespace Reversi4colorForm
 						}
 
 						if (this.mResetPending == 0 && this.mReversi.setMasuSts(color, setY, setX) == 0) {
+							if (this.mReversi.getGameEndSts() != 0) this.sendGameResult();	// 描画中に閉じても結果を残す
 							this.sendDrawMsg(setY, setX);							// 描画
 							this.sendLastMove();
 							update = 1;
@@ -748,6 +732,7 @@ namespace Reversi4colorForm
 		////////////////////////////////////////////////////////////////////////////////
 		private void resetMain()
 		{
+			this.resultSent = false;
 			this.mUndone = 0;
 			this.mPassEnaB = 0;
 			this.mPassEnaW = 0;
@@ -835,11 +820,50 @@ namespace Reversi4colorForm
 			return string.Join(" ", entries);
 		}
 
+		/// @brief 対局結果用の石数を取得します。
+		/// @fn void getGameCounts(out int blk, out int whi, out int blu, out int red, out int maxCol, out int maxCnt, out int playCol)
+		private void getGameCounts(out int blk, out int whi, out int blu, out int red, out int maxCol, out int maxCnt, out int playCol)
+		{
+			blk = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_BLACK);
+			whi = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_WHITE);
+			blu = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_BLUE);
+			red = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_RED);
+			maxCol = Math.Max(Math.Max(blk, whi), Math.Max(blu, red));
+			if (this.mCurColor == ReversiConst.REVERSI_STS_BLACK) playCol = blk;
+			else if (this.mCurColor == ReversiConst.REVERSI_STS_WHITE) playCol = whi;
+			else if (this.mCurColor == ReversiConst.REVERSI_STS_BLUE) playCol = blu;
+			else playCol = red;
+			maxCnt = 0;
+			if (maxCol == blk) maxCnt++;
+			if (maxCol == whi) maxCnt++;
+			if (maxCol == blu) maxCnt++;
+			if (maxCol == red) maxCnt++;
+		}
+
+		/// @brief 対局結果を一度だけ通知します。
+		/// @fn void sendGameResult()
+		private void sendGameResult()
+		{
+			if (this.resultSent) return;
+			this.resultSent = true;
+			int blk, whi, blu, red, maxCol, maxCnt, playCol;
+			this.getGameCounts(out blk, out whi, out blu, out red, out maxCol, out maxCnt, out playCol);
+			int winner = ReversiConst.REVERSI_STS_NONE;
+			if (!(maxCnt > 1 && (this.mSetting.mMode == ReversiConst.DEF_MODE_TWO || maxCol == playCol))) {
+				if (blk == maxCol) winner = ReversiConst.REVERSI_STS_BLACK;
+				else if (whi == maxCol) winner = ReversiConst.REVERSI_STS_WHITE;
+				else if (blu == maxCol) winner = ReversiConst.REVERSI_STS_BLUE;
+				else winner = ReversiConst.REVERSI_STS_RED;
+			}
+			int player = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && this.mUndone == 0 ? this.mSetting.mPlayer : 0;
+			if (this._gameResult != null) this._gameResult(winner, player, this.mSetting.mType);
+		}
+
 		/// @brief 現在の対局を保存用データにします。
 		/// @fn ReversiSave getSave()
 		public ReversiSave getSave()
 		{
-			if (this.mGameEndSts != 0 || this.mReversi.getHistoryCnt() == 0) return null;
+			if (this.mGameEndSts != 0 || this.mReversi.getGameEndSts() != 0 || this.mReversi.getHistoryCnt() == 0) return null;
 			return new ReversiSave {
 				mMode = this.mSetting.mMode,
 				mType = this.mSetting.mType,
@@ -882,6 +906,7 @@ namespace Reversi4colorForm
 				this.mReversi = check;
 				this.mCurColor = cpuTurn ? this.mSetting.mPlayer : color;
 				this.mUndone = save.mUndone;
+				this.resultSent = false;
 				this.mPassEnaB = this.mPassEnaW = this.mPassEnaL = this.mPassEnaR = 0;
 				this.mGameEndSts = 0;
 				this.mPlayLock = 1;
@@ -910,14 +935,25 @@ namespace Reversi4colorForm
 			return mode == this.mSetting.mMode && type == this.mSetting.mType && player == this.mSetting.mPlayer && size == this.mSetting.mMasuCnt;
 		}
 
-		/// @brief 対局設定を変更して盤面を再描画します。
-		/// @fn void changeSetting(ReversiSetting setting)
-		public void changeSetting(ReversiSetting setting)
+		/// @brief 次の設定を使い始めます。ルールが変われば新しい対局にし、色や速さだけなら対局を続けます。
+		/// @fn void applyNextSetting()
+		public void applyNextSetting()
 		{
+			// *** 新しい対局にするときだけ、CPUの手番を止める *** //
+			bool restart = !this.canContinue(this.mNextSetting);
+			if (restart) Interlocked.Increment(ref this._mResetPending);
 			lock (this._playLock) {
+				if (restart) Interlocked.Decrement(ref this._mResetPending);
+				// *** 待っている間に選び直していたら、最後の設定を使う *** //
+				ReversiSetting setting = this.mNextSetting;
+				restart = restart || !this.sameRules(setting.mMode, setting.mType, setting.mPlayer, setting.mMasuCnt);
 				this.mSetting = setting;
-				this.setIntervals();
-				this.drawUpdateForcibly(this.mSetting.mAssist);
+				if (restart) {
+					this.resetMain();
+				} else {
+					this.setIntervals();
+					this.drawUpdateForcibly(this.mSetting.mAssist);
+				}
 			}
 		}
 
