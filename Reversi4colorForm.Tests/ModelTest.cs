@@ -105,7 +105,7 @@ namespace Reversi4colorForm.Tests
             Assert.Equal(0, play.mReversi.setMasuSts(4, 2, 1));
             play.reversiPlayEnd();
             Assert.Equal(
-                "プレイヤー1 = 3 プレイヤー2 = 2 プレイヤー3 = 3 プレイヤー4 = 9プレイヤー4の勝ちです。",
+                "プレイヤー1 = 3 プレイヤー2 = 2 プレイヤー3 = 3 プレイヤー4 = 9\nプレイヤー4の勝ちです。",
                 message);
         }
 

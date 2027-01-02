@@ -397,7 +397,7 @@ namespace Reversi4colorForm
 						tmpMsg2 = "プレイヤー4の勝ちです。";
 					}
 				}
-				msgStr = tmpMsg1 + tmpMsg2;
+				msgStr = tmpMsg1 + "\n" + tmpMsg2;
 				if (this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && this.mUndone != 0) msgStr += "\n待ったを使ったので、戦績には数えません。";
 				// *** 終了アニメの途中でやめても戦績に残るように、先に知らせる *** //
 				this.sendGameResult();
