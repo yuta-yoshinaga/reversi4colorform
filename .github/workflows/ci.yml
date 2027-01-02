@@ -36,8 +36,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: changes
         uses: yuta-yoshinaga/repo-standards/.github/actions/changes@b65de99a6d6b4763862b7748c5eb4a700201ae83
-      - if: steps.changes.outputs.product != 'false'
-        name: Build with warnings as errors
+      - name: Build with warnings as errors
+        if: steps.changes.outputs.product != 'false'
         run: bash scripts/lint.sh
 
   backend-tests:
@@ -48,8 +48,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: changes
         uses: yuta-yoshinaga/repo-standards/.github/actions/changes@b65de99a6d6b4763862b7748c5eb4a700201ae83
-      - if: steps.changes.outputs.product != 'false'
-        name: Run tests
+      - name: Run tests
+        if: steps.changes.outputs.product != 'false'
         run: bash scripts/test.sh
 
   windows-app:
@@ -60,40 +60,40 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: changes
         uses: yuta-yoshinaga/repo-standards/.github/actions/changes@b65de99a6d6b4763862b7748c5eb4a700201ae83
-      - if: steps.changes.outputs.product != 'false'
-        name: Build the next app
+      - name: Build the next app
+        if: steps.changes.outputs.product != 'false'
         shell: pwsh
         run: ./scripts/build-app.ps1 -Version 99.0.0 -OutDir artifacts/next/app
-      - if: steps.changes.outputs.product != 'false'
-        name: Build the app
+      - name: Build the app
+        if: steps.changes.outputs.product != 'false'
         shell: pwsh
         run: ./scripts/build-app.ps1 -Version 0.0.1
-      - if: steps.changes.outputs.product != 'false'
-        name: Start the app
+      - name: Start the app
+        if: steps.changes.outputs.product != 'false'
         shell: pwsh
         run: ./scripts/smoke-app.ps1 artifacts/app/Reversi4colorForm.exe -Screenshot artifacts/screen/main.png
-      - if: steps.changes.outputs.product != 'false'
-        name: Play in the windows
+      - name: Play in the windows
+        if: steps.changes.outputs.product != 'false'
         shell: pwsh
         run: ./scripts/try-forms.ps1 -Dll Reversi4colorForm/bin/Release/net10.0-windows/win-x64/Reversi4colorForm.dll -OutDir artifacts/screen
-      - if: steps.changes.outputs.product != 'false'
-        name: Check that the start test can fail
+      - name: Check that the start test can fail
+        if: steps.changes.outputs.product != 'false'
         shell: pwsh
         run: |
           $failed = $false
           try { ./scripts/smoke-app.ps1 "$env:SystemRoot\System32\whoami.exe" } catch { $failed = $true; "refused: $_" }
           if (-not $failed) { throw 'smoke-app accepted a program without a window' }
           exit 0
-      - if: steps.changes.outputs.product != 'false'
-        name: Build the next installer
+      - name: Build the next installer
+        if: steps.changes.outputs.product != 'false'
         shell: pwsh
         run: ./scripts/build-installer.ps1 -Version 99.0.0 -AppDir artifacts/next/app -OutDir artifacts/next/installer -CloseApps no
-      - if: steps.changes.outputs.product != 'false'
-        name: Build the installer
+      - name: Build the installer
+        if: steps.changes.outputs.product != 'false'
         shell: pwsh
         run: ./scripts/build-installer.ps1 -Version 0.0.1
-      - if: steps.changes.outputs.product != 'false'
-        name: Test the installer
+      - name: Test the installer
+        if: steps.changes.outputs.product != 'false'
         timeout-minutes: 12
         shell: pwsh
         run: ./scripts/test-installer.ps1 -Installer artifacts/installer/Reversi4colorForm-Setup-0.0.1.exe -Version 0.0.1 -LogDir "${{ runner.temp }}/installer-logs" -NextInstaller artifacts/next/installer/Reversi4colorForm-Setup-99.0.0.exe -NextVersion 99.0.0 -NextApp artifacts/next/app/Reversi4colorForm.exe
