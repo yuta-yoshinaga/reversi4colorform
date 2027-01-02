@@ -16,19 +16,16 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Timers;
 using System.Windows.Forms;
-using System.Xml.Serialization;
 
 namespace Reversi4colorForm
 {
@@ -59,8 +56,7 @@ namespace Reversi4colorForm
 		private string[,] drawText = new string[ReversiConst.DEF_MASU_CNT_MAX_VAL, ReversiConst.DEF_MASU_CNT_MAX_VAL];	//!< 描いたテキスト
 		private int lastMoveY = -1;											//!< 最後に置いたコマのY座標
 		private int lastMoveX = -1;											//!< 最後に置いたコマのX座標
-		private ReversiRecord m_Record = new ReversiRecord();				//!< 戦績
-		private List<Tuple<int, int, int>> unsavedResults = new List<Tuple<int, int, int>>();	//!< 保存できていない結果 (勝者、プレイヤー、強さ)
+		private ReversiStorage storage = new ReversiStorage(ReversiStorage.DefaultFolder);	//!< データ保存
 		private ReversiCursor keyboardCursor = new ReversiCursor();			//!< キーボードカーソル
 
 		////////////////////////////////////////////////////////////////////////////////
@@ -95,16 +91,10 @@ namespace Reversi4colorForm
 			oldSize.Width = 0;
 			oldSize.Height = 0;
 
-			System.IO.Directory.CreateDirectory(System.Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + "\\Y.Y Magic\\Reversi4ColorForm");
-			string setPath = System.Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + "\\Y.Y Magic\\Reversi4ColorForm\\" + "AppSetting.xml";
+			this.storage.EnsureFolder();
 			try
 			{
-				this.m_AppSettings = this.LoadSettingXml(setPath);
-				if(this.m_AppSettings == null)
-				{
-					this.m_AppSettings = new ReversiSetting();
-					this.SaveSettingXml(setPath,ref this.m_AppSettings);
-				}
+				this.m_AppSettings = this.storage.LoadSetting();
 				this.m_ReversiPlay = new ReversiPlay();
 				this.m_ReversiPlay.mSetting = this.m_AppSettings;
 				this.m_ReversiPlay.viewMsgDlg = this.ViewMsgDlg;
@@ -114,10 +104,10 @@ namespace Reversi4colorForm
 				this.m_ReversiPlay.moves = this.MovesMsg;
 				this.m_ReversiPlay.lastMove = this.LastMoveMsg;
 				this.m_ReversiPlay.gameResult = this.GameResultMsg;
-				this.m_Record = this.LoadXmlFile<ReversiRecord>(this.GetDataPath("Record.xml")) ?? new ReversiRecord();
+				this.storage.LoadRecord();
 				this.applyTheme();
 				this.appInit();
-				ReversiSave save = this.LoadXmlFile<ReversiSave>(this.GetDataPath("Save.xml"));
+				ReversiSave save = this.storage.LoadGame();
 				this.UpdateWindowTitle();
 				// *** Taskの描画がウィンドウより先に来ないように、先に作っておく *** //
 				if (!this.IsHandleCreated) this.CreateHandle();
@@ -131,160 +121,25 @@ namespace Reversi4colorForm
 			}
 		}
 
-		////////////////////////////////////////////////////////////////////////////////
-		///	@brief			設定XMLファイルロード
-		///	@fn				ReversiSetting LoadSettingXml(string path)
-		///	@param[in]		string path		設定XMLファイルパス
-		///	@return			ReversiSettingオブジェクトインスタンス
-		///	@author			Yuta Yoshinaga
-		///	@date			2017.10.20
-		///
-		////////////////////////////////////////////////////////////////////////////////
-		public ReversiSetting LoadSettingXml(string path)
-		{
-			ReversiSetting ret = null;
-			try
-			{
-				// *** XMLをReversiSettingオブジェクトに読み込む *** //
-				XmlSerializer serializer = new XmlSerializer(typeof(ReversiSetting));
-				ret = new ReversiSetting();
-
-				using (FileStream fsr = new FileStream(path, FileMode.Open))
-				{
-					// *** XMLファイルを読み込み、逆シリアル化（復元）する *** //
-					ret = (ReversiSetting)serializer.Deserialize(fsr);
-				}
-			}
-			catch (Exception ex)
-			{
-				System.Console.WriteLine("LoadSettingXml() : " + ex.Message);
-				System.Console.WriteLine("LoadSettingXml() : " + ex.StackTrace);
-				ret = null;
-			}
-			return ret;
-		}
-
-		////////////////////////////////////////////////////////////////////////////////
-		///	@brief			設定XMLファイルセーブ
-		///	@fn				int SaveSettingXml(string path,ReversiSetting appSet)
-		///	@param[in]		string path			設定XMLファイルパス
-		///	@param[out]		ReversiSetting appSet	設定XMLファイルオブジェクト
-		///	@return			0 : 成功 それ以外 : 失敗
-		///	@author			Yuta Yoshinaga
-		///	@date			2017.10.20
-		///
-		////////////////////////////////////////////////////////////////////////////////
-		public int SaveSettingXml(string path,ref ReversiSetting appSet)
-		{
-			int ret = 0;
-			try
-			{
-				// *** XMLをReversiSettingオブジェクトに読み込む *** //
-				XmlSerializer serializer = new XmlSerializer(typeof(ReversiSetting));
-
-				// *** カレントディレクトリに"AppSetting.xml"というファイルで書き出す *** //
-				using (FileStream fsw = new FileStream(path, FileMode.Create))
-				{
-					// *** オブジェクトをシリアル化してXMLファイルに書き込む *** //
-					serializer.Serialize(fsw, appSet);
-				}
-			}
-			catch (Exception exl)
-			{
-				System.Console.WriteLine("SaveSettingXml() : " + exl.Message);
-				System.Console.WriteLine("SaveSettingXml() : " + exl.StackTrace);
-				ret = -1;
-			}
-			return ret;
-		}
-
 		/// @brief アプリデータファイルのパスを取得します。
 		/// @fn string GetDataPath(string name)
+		/// @param[in] name ファイル名
+		/// @return データファイルのパス
 		internal string GetDataPath(string name)
 		{
-			return System.Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + "\\Y.Y Magic\\Reversi4ColorForm\\" + name;
-		}
-
-		/// @brief XMLファイルを読み込みます。
-		/// @fn T LoadXmlFile<T>(string path)
-		private T LoadXmlFile<T>(string path) where T : class
-		{
-			if (!File.Exists(path)) return null;
-			try
-			{
-				using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-				{
-					return (T)new XmlSerializer(typeof(T)).Deserialize(stream);
-				}
-			}
-			catch (Exception ex)
-			{
-				// *** 壊れたファイルは無いものとして扱う *** //
-				System.Console.WriteLine("LoadXmlFile() : " + ex.Message);
-				return null;
-			}
-		}
-
-		/// @brief XMLファイルを保存します。書きかけで終わっても、前のファイルが残ります。
-		/// @fn bool SaveXmlFile<T>(string path, T value)
-		/// @return 保存が成功したかどうか
-		private bool SaveXmlFile<T>(string path, T value)
-		{
-			string temp = path + ".tmp";
-			try
-			{
-				using (FileStream stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
-				{
-					new XmlSerializer(typeof(T)).Serialize(stream, value);
-				}
-				if (File.Exists(path)) File.Replace(temp, path, null);
-				else File.Move(temp, path);
-				return true;
-			}
-			catch (Exception ex)
-			{
-				System.Console.WriteLine("SaveXmlFile() : " + ex.Message);
-				return false;
-			}
-		}
-
-		/// @brief 対局の続きを保存します。続きが無ければファイルを消します。
-		/// @fn void SaveGame()
-		private void SaveGame()
-		{
-			ReversiSave save = this.m_ReversiPlay.getSave();
-			if (save != null)
-			{
-				this.SaveXmlFile(this.GetDataPath("Save.xml"), save);
-				return;
-			}
-			try
-			{
-				File.Delete(this.GetDataPath("Save.xml"));
-			}
-			catch (Exception ex)
-			{
-				System.Console.WriteLine("SaveGame() : " + ex.Message);
-			}
+			return this.storage.GetPath(name);
 		}
 
 		/// @brief 対局結果を戦績に加えてタイトルを更新します。
 		/// @fn void GameResultMsg(int winner, int player, int level)
+		/// @param[in] winner 勝者
+		/// @param[in] player プレイヤー
+		/// @param[in] level CPUの強さ
 		private void GameResultMsg(int winner, int player, int level)
 		{
-			this.SaveGame();
+			this.storage.SaveGame(this.m_ReversiPlay.getSave());
 			if (player == 0) return;
-			this.unsavedResults.Add(Tuple.Create(winner, player, level));
-			// *** 別の窓が加えた結果を消さないように、読み直してから加える *** //
-			// 保存失敗分を次の機会に再試行する。
-			ReversiRecord record = this.LoadXmlFile<ReversiRecord>(this.GetDataPath("Record.xml"));
-			if (record != null)
-			{
-				foreach (Tuple<int, int, int> result in this.unsavedResults) record.add(result.Item1, result.Item2, result.Item3);
-				this.m_Record = record;
-			}
-			else this.m_Record.add(winner, player, level);
-			if (this.SaveXmlFile(this.GetDataPath("Record.xml"), this.m_Record)) this.unsavedResults.Clear();
+			this.storage.AddResult(winner, player, level);
 			Invoke(new Action(this.UpdateWindowTitle));
 		}
 
@@ -297,7 +152,7 @@ namespace Reversi4colorForm
 			string title = "Reversi4Color";
 			if (this.m_AppSettings.mMode == ReversiConst.DEF_MODE_ONE && type >= 0 && type < names.Length)
 			{
-				title += " - " + names[type] + " " + this.m_Record.getWin(type) + "勝 " + this.m_Record.getDraw(type) + "分 " + this.m_Record.getLose(type) + "敗";
+				title += " - " + names[type] + " " + this.storage.Record.getWin(type) + "勝 " + this.storage.Record.getDraw(type) + "分 " + this.storage.Record.getLose(type) + "敗";
 			}
 			this.Text = title;
 		}
@@ -806,8 +661,7 @@ namespace Reversi4colorForm
 		private void button2_Click(object sender, EventArgs e)
 		{
 			this.HideKeyboardCursor();
-			System.IO.Directory.CreateDirectory(System.Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + "\\Y.Y Magic\\Reversi4ColorForm");
-			string setPath = System.Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + "\\Y.Y Magic\\Reversi4ColorForm\\" + "AppSetting.xml";
+			this.storage.EnsureFolder();
 
 			SettingForm form = new SettingForm(this.m_AppSettings.Clone(), this.mUpdater);
 			// *** オーナーウィンドウにthisを指定する *** //
@@ -820,7 +674,7 @@ namespace Reversi4colorForm
 
 			this.m_AppSettings = form.mSetting;
 			this.applyTheme();
-			SaveSettingXml(setPath,ref this.m_AppSettings);
+			this.storage.SaveSetting(this.m_AppSettings);
 
 			// *** フォームが必要なくなったところで、Disposeを呼び出す *** //
 			form.Dispose();
@@ -899,7 +753,7 @@ namespace Reversi4colorForm
 		////////////////////////////////////////////////////////////////////////////////
 		private void MovesMsg(string text, bool canUndo)
 		{
-			this.SaveGame();
+			this.storage.SaveGame(this.m_ReversiPlay.getSave());
 			Invoke(new MovesDelegate(this.MovesMsgLocal), text, canUndo);
 		}
 
