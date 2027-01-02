@@ -56,7 +56,7 @@ namespace Reversi4colorForm.Tests
 		public void FourPlayersShareADrawOnATieForTheMost(int black, int white, int blue, int red, string result)
 		{
 			Assert.Equal(
-				$"ゲーム終了|プレイヤー1 = {black} プレイヤー2 = {white} プレイヤー3 = {blue} プレイヤー4 = {red}{result}",
+				$"ゲーム終了|プレイヤー1 = {black} プレイヤー2 = {white} プレイヤー3 = {blue} プレイヤー4 = {red}\n{result}",
 				Result(FourPlayers, 1, black, white, blue, red));
 		}
 
