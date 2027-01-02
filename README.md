@@ -49,12 +49,12 @@
 
 | 場所 | 役割 |
 |---|---|
-| `Reversi4colorForm/Model/` | 盤面、対局、CPU、設定、記録、保存、更新のクラスを置きます |
-| `Reversi4colorForm/FormMain.cs` | 対局画面のフォームを定義します |
-| `Reversi4colorForm/SettingForm.cs` | 設定画面のフォームを定義します |
-| `Reversi4colorForm/Program.cs` | アプリの起動処理を定義します |
-| `Reversi4colorForm/Reversi4colorForm.csproj` | アプリの .NET プロジェクトを定義します |
-| `Reversi4colorForm.Tests/` | Model の xUnit 試験を置きます |
+| `Reversi4colorForm/Model/` | ルール、CPU、設定、戦績、更新の確認。画面には依存しない |
+| `Reversi4colorForm/FormMain.cs` | 対局の画面 |
+| `Reversi4colorForm/SettingForm.cs` | 設定の画面 |
+| `Reversi4colorForm.Tests/` | `Model/` の試験 |
+| `tools/UpdateTest/` | Windows で本物のアプリを操作する試験 |
+| `installer/` | インストーラーの設定 |
 
 クラスの説明は [API ドキュメント](https://yuta-yoshinaga.github.io/reversi4colorform/) で読めます。`develop` にマージするたびに更新されます。
 
@@ -81,8 +81,8 @@ Docker または .NET SDK 10 が必要です。
 
 | コマンド | 内容 |
 |---|---|
-| `bash scripts/lint.sh` | アプリと試験プロジェクトをビルドします |
-| `bash scripts/test.sh` | Model の xUnit 試験を実行します |
+| `bash scripts/lint.sh` | アプリと試験のビルド。警告があれば失敗 |
+| `bash scripts/test.sh` | `Model/` の試験 |
 
 ほかのコマンドと開発の決まりは [CLAUDE.md](CLAUDE.md) にあります。変更は `develop` 向けの Pull Request で送ってください。
 
