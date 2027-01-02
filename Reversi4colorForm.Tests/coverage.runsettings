@@ -5,7 +5,7 @@
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
           <Format>cobertura</Format>
-          <!-- Model is compiled into the test assembly, so include it to avoid empty coverage. -->
+          <!-- Model and Storage are compiled into the test assembly, so include them to avoid empty coverage. -->
           <IncludeTestAssembly>true</IncludeTestAssembly>
           <ExcludeByFile>**/Reversi4colorForm.Tests/**</ExcludeByFile>
         </Configuration>

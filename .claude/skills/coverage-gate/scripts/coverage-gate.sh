@@ -27,7 +27,8 @@ root = pathlib.Path.cwd()
 def run(*args):
     return subprocess.run(["git", *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
-tracked = run("ls-files", "-z", "--", "Reversi4colorForm/Model")
+scope = ("Reversi4colorForm/Model", "Reversi4colorForm/Storage")
+tracked = run("ls-files", "-z", "--", *scope)
 if tracked.returncode:
     print(tracked.stderr.decode(), file=sys.stderr)
     raise SystemExit(2)
@@ -43,9 +44,9 @@ if not targets:
 
 changed = set()
 queries = (
-    ("diff", "--name-only", "-z", base, "--", "Reversi4colorForm/Model"),
-    ("diff", "--cached", "--name-only", "-z", "--", "Reversi4colorForm/Model"),
-    ("ls-files", "--others", "--exclude-standard", "-z", "--", "Reversi4colorForm/Model"),
+    ("diff", "--name-only", "-z", base, "--", *scope),
+    ("diff", "--cached", "--name-only", "-z", "--", *scope),
+    ("ls-files", "--others", "--exclude-standard", "-z", "--", *scope),
 )
 for query in queries:
     result = run(*query)
@@ -56,7 +57,7 @@ for query in queries:
 
 for path in sorted(changed):
     if (
-        path.startswith("Reversi4colorForm/Model/")
+        path.startswith(("Reversi4colorForm/Model/", "Reversi4colorForm/Storage/"))
         and path.endswith(".cs")
     ):
         print(path)

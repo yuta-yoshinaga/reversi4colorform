@@ -12,5 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Reversi4colorForm/Model/*.cs" LinkBase="Model" />
+    <Compile Include="../Reversi4colorForm/Storage/*.cs" LinkBase="Storage" />
   </ItemGroup>
 </Project>

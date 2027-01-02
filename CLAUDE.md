@@ -26,6 +26,7 @@ Run `bash scripts/lint.sh` once after cloning. The first run downloads the NuGet
 
 ## Architecture
 
+- `Reversi4colorForm/Storage/` contains UI-independent file storage and game result updates.
 - `Reversi4colorForm/Model/` contains UI-independent game logic: `MyReversi` manages the board and rules, `ReversiPlay` manages turns, undo, saved games and CPU play, `ReversiSearch` chooses the moves of the two stronger CPUs with random games, `ReversiRecord` and `ReversiSave` are the files kept between starts, and `ReversiSetting`, `ReversiConst`, `HslColor`, and related classes hold settings, constants, color and game data.
 - `FormMain` and `SettingForm` provide the UI. `ReversiPlay` calls the UI through the `viewMsgDlg`, `drawSingle`, `curColMsg`, `curStsMsg`, `lastMove`, `moves`, and `gameResult` delegates. The form calls `ReversiPlay` in a `Task`, never on the UI thread: a move holds a lock while the delegates wait for the UI thread.
 - `Model/ReversiUpdater` checks GitHub Releases; `UpdateHost` connects it to Windows Forms, and `Program.Main` starts the check after the main form renders. The installer asset name, digest, tag form, and `/UPDATE=1` are release contracts and must never change.
@@ -37,12 +38,12 @@ Run `bash scripts/lint.sh` once after cloning. The first run downloads the NuGet
 
 ## Testing
 
-Tests use xUnit and cover only `Model`. Avoid random CPU moves and assumptions about the opening move when the player is white. Arrange boards directly with helpers such as `setMasuStsForcibly`, or compare against values calculated by hand. When using `ReversiPlay`, set `mMode=1` (no CPU) and `mGameSpd=0` (no delay); after `reset()`, set `mPlayLock=0`. The coverage gate requires 80% of changed executable lines in changed `Model` files.
+Tests use xUnit and cover `Model` and `Storage`. Avoid random CPU moves and assumptions about the opening move when the player is white. Arrange boards directly with helpers such as `setMasuStsForcibly`, or compare against values calculated by hand. When using `ReversiPlay`, set `mMode=1` (no CPU) and `mGameSpd=0` (no delay); after `reset()`, set `mPlayLock=0`. The coverage gate requires 80% of changed executable lines in changed `Model` and `Storage` files.
 
 ## Self-review checklist
 
 1. Run `bash scripts/lint.sh` and `bash scripts/test.sh` for C# changes.
-2. Run the coverage gate for `Model` changes and review its changed-line result.
+2. Run the coverage gate for `Model` or `Storage` changes and review its changed-line result.
 3. Run `bash scripts/hooks-test.sh` for hook, workflow, or repository instruction changes.
 4. Review the diff for unintended files and confirm documented paths and commands exist.
 5. CI only opens the windows and plays a few moves (`scripts/try-forms.ps1`). Say so when a change to the forms was not tried by hand on Windows.
