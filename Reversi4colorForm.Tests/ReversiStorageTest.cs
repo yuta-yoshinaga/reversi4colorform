@@ -52,7 +52,7 @@ namespace Reversi4colorForm.Tests
 				File.WriteAllText(storage.GetPath("AppSetting.xml"), "broken");
 
 				Assert.NotNull(storage.LoadSetting());
-				Assert.NotNull(new ReversiStorage(folder).LoadSetting());
+				Assert.Contains("<ReversiSetting", File.ReadAllText(storage.GetPath("AppSetting.xml")));
 			});
 		}
 
@@ -158,6 +158,32 @@ namespace Reversi4colorForm.Tests
 				var loaded = new ReversiStorage(folder);
 				loaded.LoadRecord();
 				Assert.Equal(1, loaded.Record.getWin(0));
+			});
+		}
+
+		/// @brief 保存できなかった結果を、別の窓の結果が入ったファイルにも後から加えます。
+		/// @fn void UnsavedResultsAreAddedLater()
+		[Fact]
+		public void UnsavedResultsAreAddedLater()
+		{
+			WithFolder(folder =>
+			{
+				var storage = new ReversiStorage(folder);
+				storage.LoadRecord();
+				Directory.CreateDirectory(storage.GetPath("Record.xml"));
+				storage.AddResult(1, 1, 0);
+				Directory.Delete(storage.GetPath("Record.xml"));
+				var other = new ReversiStorage(folder);
+				other.LoadRecord();
+				other.AddResult(0, 1, 0);
+
+				storage.AddResult(2, 1, 0);
+
+				var loaded = new ReversiStorage(folder);
+				loaded.LoadRecord();
+				Assert.Equal(1, loaded.Record.getWin(0));
+				Assert.Equal(1, loaded.Record.getDraw(0));
+				Assert.Equal(1, loaded.Record.getLose(0));
 			});
 		}
 

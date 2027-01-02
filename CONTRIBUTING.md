@@ -64,7 +64,7 @@ bash scripts/test.sh
 ## 変えるときの注意
 
 - 構成と開発の決まりは [CLAUDE.md](CLAUDE.md) にあります
-- 単体試験の対象は `Model/` だけです。画面を変えたら、Windows で動かして確かめてください
+- 単体試験の対象は `Model/` と `Storage/` です。画面を変えたら、Windows で動かして確かめてください
 - `.claude/hooks/shared-hooks.manifest` にあるファイルは [repo-standards](https://github.com/yuta-yoshinaga/repo-standards) のコピーです。直すときは repo-standards に送ってください
 
 ## 質問と脆弱性の報告
