@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+  # develop must finish: only there, every test runs for every change.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   hook-tests:
@@ -33,7 +34,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build with warnings as errors
+      - id: changes
+        uses: yuta-yoshinaga/repo-standards/.github/actions/changes@b65de99a6d6b4763862b7748c5eb4a700201ae83
+      - if: steps.changes.outputs.product != 'false'
+        name: Build with warnings as errors
         run: bash scripts/lint.sh
 
   backend-tests:
@@ -42,7 +46,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Run tests
+      - id: changes
+        uses: yuta-yoshinaga/repo-standards/.github/actions/changes@b65de99a6d6b4763862b7748c5eb4a700201ae83
+      - if: steps.changes.outputs.product != 'false'
+        name: Run tests
         run: bash scripts/test.sh
 
   windows-app:
@@ -51,62 +58,75 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build the next app
+      - id: changes
+        uses: yuta-yoshinaga/repo-standards/.github/actions/changes@b65de99a6d6b4763862b7748c5eb4a700201ae83
+      - if: steps.changes.outputs.product != 'false'
+        name: Build the next app
         shell: pwsh
         run: ./scripts/build-app.ps1 -Version 99.0.0 -OutDir artifacts/next/app
-      - name: Build the app
+      - if: steps.changes.outputs.product != 'false'
+        name: Build the app
         shell: pwsh
         run: ./scripts/build-app.ps1 -Version 0.0.1
-      - name: Start the app
+      - if: steps.changes.outputs.product != 'false'
+        name: Start the app
         shell: pwsh
         run: ./scripts/smoke-app.ps1 artifacts/app/Reversi4colorForm.exe -Screenshot artifacts/screen/main.png
-      - name: Play in the windows
+      - if: steps.changes.outputs.product != 'false'
+        name: Play in the windows
         shell: pwsh
         run: ./scripts/try-forms.ps1 -Dll Reversi4colorForm/bin/Release/net10.0-windows/win-x64/Reversi4colorForm.dll -OutDir artifacts/screen
-      - name: Check that the start test can fail
+      - if: steps.changes.outputs.product != 'false'
+        name: Check that the start test can fail
         shell: pwsh
         run: |
           $failed = $false
           try { ./scripts/smoke-app.ps1 "$env:SystemRoot\System32\whoami.exe" } catch { $failed = $true; "refused: $_" }
           if (-not $failed) { throw 'smoke-app accepted a program without a window' }
           exit 0
-      - name: Build the next installer
+      - if: steps.changes.outputs.product != 'false'
+        name: Build the next installer
         shell: pwsh
         run: ./scripts/build-installer.ps1 -Version 99.0.0 -AppDir artifacts/next/app -OutDir artifacts/next/installer -CloseApps no
-      - name: Build the installer
+      - if: steps.changes.outputs.product != 'false'
+        name: Build the installer
         shell: pwsh
         run: ./scripts/build-installer.ps1 -Version 0.0.1
-      - name: Test the installer
+      - if: steps.changes.outputs.product != 'false'
+        name: Test the installer
         timeout-minutes: 12
         shell: pwsh
         run: ./scripts/test-installer.ps1 -Installer artifacts/installer/Reversi4colorForm-Setup-0.0.1.exe -Version 0.0.1 -LogDir "${{ runner.temp }}/installer-logs" -NextInstaller artifacts/next/installer/Reversi4colorForm-Setup-99.0.0.exe -NextVersion 99.0.0 -NextApp artifacts/next/app/Reversi4colorForm.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: failure() && steps.changes.outputs.product != 'false'
         with:
           name: update-screen
           path: artifacts/screen/update-failure.png
           if-no-files-found: ignore
           retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: failure() && steps.changes.outputs.product != 'false'
         with:
           name: installer-logs
           path: ${{ runner.temp }}/installer-logs
           if-no-files-found: ignore
           retention-days: 14
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: steps.changes.outputs.product != 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app
           path: artifacts/app
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: steps.changes.outputs.product != 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installer
           path: artifacts/installer
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: steps.changes.outputs.product != 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screen
           path: artifacts/screen

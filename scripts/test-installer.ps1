@@ -197,9 +197,18 @@ $record = Join-Path (Split-Path $settings -Parent) 'Record.xml'
 $recordCreatedByTest = -not (Test-Path $record)
 if ($recordCreatedByTest) { [IO.File]::WriteAllText($record, '<ReversiRecord />') }
 
+# The app has just ended, and a program of the CI machine may still read its exe. Only our own lock must be left for the next check.
+$free = $false
+foreach ($i in 1..60) {
+  try { [IO.File]::Open("$app\Reversi4colorForm.exe", 'Open', 'ReadWrite', 'None').Dispose(); $free = $true; break }
+  catch { Start-Sleep -Milliseconds 500 }
+}
+Assert $free 'nothing uses the exe before it is uninstalled'
+
 # The exe can stay locked for a moment after the app has ended. The uninstaller must wait for that.
 $lock = [IO.File]::Open("$app\Reversi4colorForm.exe", 'Open', 'Read', 'Read')
 $release = Start-ThreadJob { Start-Sleep -Milliseconds 1500; ($using:lock).Dispose() }
+while ($release.State -eq 'NotStarted') { Start-Sleep -Milliseconds 50 } # The 1.5 seconds start with the job.
 Run "$app\unins000.exe" 'uninstall.log'
 $release | Receive-Job -Wait -AutoRemoveJob
 # The uninstaller goes on in a copy of itself for a moment.
